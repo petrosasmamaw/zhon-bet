@@ -116,8 +116,8 @@ export function HoldGame({ gameId, onBack }: { gameId: string; onBack: () => voi
             return (
               <div key={i} className={`op-hold-cell ${c ? 'is-full' : ''} ${isFresh && !reduced ? 'is-fresh' : ''} ${c?.t === 'collector' ? 'is-collector' : ''} ${c?.t === 'coin' && label(c.v) ? 'is-jackpot' : ''}`}>
                 {rolling && !(feature && c) ? <span className="op-hold-blur" /> : c?.t === 'coin' ? (
-                  <><span className="op-hold-icon" aria-hidden>{theme.icon}</span><b>{label(c.v) ?? `${c.v}×`}</b>{label(c.v) && <small>{c.v}×</small>}<small>${money(c.v * stake)}</small></>
-                ) : c?.t === 'collector' ? (<><span className="op-hold-icon" aria-hidden>♜</span><b>COLLECT</b><small>+1× total</small></>) : null}
+                  <><span className="op-coin" aria-hidden><span>{theme.icon}</span></span><b>{label(c.v) ?? `${c.v}×`}</b>{label(c.v) && <small>{c.v}×</small>}<small>${money(c.v * stake)}</small></>
+                ) : c?.t === 'collector' ? (<><span className="op-coin is-collector" aria-hidden><span>♜</span></span><b>COLLECT</b><small>+1× total</small></>) : null}
               </div>
             );
           })}

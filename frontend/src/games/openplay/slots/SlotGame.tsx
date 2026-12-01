@@ -188,6 +188,8 @@ export function SlotGame({ gameId, onBack }: { gameId: string; onBack: () => voi
   const W = cfg ? cfg.reels * CELL + (cfg.reels - 1) * GAP : 0, H = 3 * CELL + 2 * GAP;
   const cx = (r: number) => r * (CELL + GAP) + CELL / 2, cy = (c: number) => c * (CELL + GAP) + CELL / 2;
   const totalBet = fs ? fs.amount : Number(amount) || 0;
+  const winStake = result ? (result.free ? result.freeSpins?.amount ?? 0 : result.stake) : 0;
+  const bigTier = result && winStake > 0 && result.payout > 0 ? (result.payout >= winStake * 25 ? 'mega' : result.payout >= winStake * 10 ? 'big' : null) : null;
 
   const paytable = useMemo(() => cfg && <SlotPaytable gameId={gameId} cfg={cfg} />, [cfg, gameId]);
 
@@ -201,7 +203,16 @@ export function SlotGame({ gameId, onBack }: { gameId: string; onBack: () => voi
         </div>
         {fs && <div className="op-fs-banner" role="status">FREE SPINS · {fs.left} of {fs.total} left · wins ×{fs.multiplier} · total ${money(fs.totalWin)}</div>}
         {fsTotal && !fs && <div className="op-fs-banner is-done" role="status">Free spins complete — {fsTotal.spins} spins won ${money(fsTotal.win)}</div>}
+        <div className="op-cab">
+        <div className="op-cab-marquee">
+          <div className="op-bulbs" aria-hidden>{Array.from({ length: 18 }, (_, i) => <i key={i} />)}</div>
+          <div className="op-cab-logo">{g.config?.name ?? 'Slot'}</div>
+        </div>
+        <div className="op-cab-bezel">
         <div ref={host} className="op-reels" style={{ aspectRatio: W && `${W} / ${H}` }}>
+          <div className="op-reel-shade" aria-hidden />
+          {cfg && W > 0 && Array.from({ length: cfg.reels - 1 }, (_, r) => <div key={r} className="op-reel-div" aria-hidden style={{ left: `${(((r + 1) * (CELL + GAP) - GAP / 2) / W) * 100}%` }} />)}
+          <div className="op-glass" aria-hidden />
           {!ready && <div className="op-reels-loading">Loading reels…</div>}
           {ready && W > 0 && shown.length > 0 && (
             <svg className="op-lines" viewBox={`0 0 ${W} ${H}`} aria-hidden>
@@ -216,6 +227,12 @@ export function SlotGame({ gameId, onBack }: { gameId: string; onBack: () => voi
             </svg>
           )}
           {result && result.multiplier > 1 && <div className="op-mult-badge">×{result.multiplier}</div>}
+          {!spinning && result && bigTier && <div className={`op-bigwin is-${bigTier}`} role="status" key={result.balance}>
+            {!reduced && <div className="op-coins" aria-hidden>{Array.from({ length: 16 }, (_, i) => <i key={i} style={{ left: `${(i * 37) % 100}%`, animationDelay: `${(i % 8) * 0.15}s` }} />)}</div>}
+            <b>{bigTier === 'mega' ? 'MEGA WIN' : 'BIG WIN'}</b><span>${money(result.payout)}</span>
+          </div>}
+        </div>
+        </div>
         </div>
         <div className="op-win-strip" aria-live="polite">
           {spinning ? <span className="op-muted">Good luck…</span>

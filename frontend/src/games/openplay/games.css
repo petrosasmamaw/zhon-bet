@@ -208,3 +208,93 @@
 @media (prefers-reduced-motion: reduce) {
   .op-game *, .openplay-crash * { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
 }
+
+/* =============== realistic 3D pass (cabinets, coins, balls, wheel, posters) =============== */
+/* slot cabinet */
+.op-slot .op-cab { position: relative; width: 100%; max-width: 800px; margin: 0 auto; padding: 0 12px 14px; border-radius: 26px 26px 18px 18px;
+  background: linear-gradient(90deg, rgba(0,0,0,.55), transparent 14%, rgba(255,255,255,.12) 40%, transparent 80%, rgba(0,0,0,.6)), linear-gradient(180deg, var(--op-f), color-mix(in srgb, var(--op-f) 45%, #000));
+  box-shadow: 0 24px 50px rgba(0,0,0,.65), inset 0 2px 0 rgba(255,255,255,.35), inset 0 -6px 14px rgba(0,0,0,.5); }
+.op-slot .op-cab::before, .op-slot .op-cab::after { content: ""; position: absolute; top: 70px; bottom: 22px; width: 5px; border-radius: 4px; background: linear-gradient(180deg, var(--op-a), #fff, var(--op-a)); box-shadow: 0 0 14px var(--op-a); animation: op-strip 2.4s ease-in-out infinite; }
+.op-slot .op-cab::before { left: 3px; }
+.op-slot .op-cab::after { right: 3px; animation-delay: 1.2s; }
+@keyframes op-strip { 50% { opacity: .35; } }
+.op-slot .op-cab-marquee { position: relative; margin: 0 6px 10px; padding: 18px 10px 12px; border-radius: 0 0 18px 18px; text-align: center; background: radial-gradient(120% 140% at 50% 0%, color-mix(in srgb, var(--op-a) 35%, #0a0612), #05040a 70%); border: 3px solid #e8c26a; border-top: 0; box-shadow: inset 0 0 24px rgba(0,0,0,.8), 0 6px 14px rgba(0,0,0,.5); }
+.op-slot .op-bulbs { position: absolute; left: 10px; right: 10px; top: 5px; display: flex; justify-content: space-between; }
+.op-slot .op-bulbs i { width: 8px; height: 8px; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #fff, #ffe27a 40%, #b8860b); box-shadow: 0 0 8px #ffd34d; animation: op-bulb 1s steps(1) infinite; }
+.op-slot .op-bulbs i:nth-child(2n) { animation-delay: .5s; }
+@keyframes op-bulb { 50% { opacity: .25; box-shadow: none; } }
+.op-slot .op-cab-logo { font: 900 clamp(20px, 5vw, 36px)/1.05 "Arial Black", Impact, sans-serif; letter-spacing: .04em; text-transform: uppercase;
+  background: linear-gradient(180deg, #fffdf0 0%, #ffe27a 40%, var(--op-a) 62%, #7a3a00 100%); -webkit-background-clip: text; background-clip: text; color: transparent;
+  -webkit-text-stroke: 1px rgba(60,25,0,.9); filter: drop-shadow(0 1px 0 #6b3a00) drop-shadow(0 2px 0 #4a2600) drop-shadow(0 3px 0 #2a1400) drop-shadow(0 6px 8px rgba(0,0,0,.7)); }
+.op-slot .op-cab-bezel { padding: 10px; border-radius: 20px; background: linear-gradient(180deg, #fdfdfd, #b9c0cc 28%, #4f5765 50%, #e7ebf1 72%, #6a7280); box-shadow: inset 0 0 0 2px rgba(0,0,0,.35), 0 6px 18px rgba(0,0,0,.6); }
+.op-slot .op-reels { border: 0; border-radius: 12px; background: linear-gradient(180deg, #1a1c22, #0d0e12); box-shadow: inset 0 0 0 3px #111, inset 0 6px 16px rgba(0,0,0,.8); }
+.op-slot .op-reel-shade { position: absolute; inset: 0; z-index: 1; pointer-events: none; background: linear-gradient(180deg, rgba(0,0,0,.72) 0%, rgba(0,0,0,.15) 16%, transparent 32%, transparent 68%, rgba(0,0,0,.15) 84%, rgba(0,0,0,.72) 100%); }
+.op-slot .op-reel-div { position: absolute; top: 0; bottom: 0; z-index: 1; width: 6px; transform: translateX(-50%); pointer-events: none; background: linear-gradient(90deg, #3a404c, #f4f6fa 45%, #8a93a2 60%, #2a2f38); box-shadow: 0 0 6px rgba(0,0,0,.8); }
+.op-slot .op-lines { z-index: 2; }
+.op-slot .op-glass { position: absolute; inset: 0; z-index: 3; pointer-events: none; background: linear-gradient(115deg, rgba(255,255,255,.16) 0%, rgba(255,255,255,.04) 28%, transparent 29%, transparent 70%, rgba(255,255,255,.05) 71%, transparent 85%); }
+.op-slot .op-mult-badge { z-index: 4; }
+.op-slot .op-bigwin { position: absolute; inset: 0; z-index: 5; display: flex; flex-direction: column; align-items: center; justify-content: center; overflow: hidden; pointer-events: none; background: radial-gradient(circle, rgba(0,0,0,.25), rgba(0,0,0,.7)); animation: op-bigwin-out 3.2s ease-in forwards; }
+.op-slot .op-bigwin b { font: 900 clamp(32px, 9vw, 72px)/1 "Arial Black", Impact, sans-serif; background: linear-gradient(180deg, #fff, #ffe27a 40%, #f59e0b 65%, #7a3a00); -webkit-background-clip: text; background-clip: text; color: transparent; -webkit-text-stroke: 1.5px #4a2000; filter: drop-shadow(0 4px 0 #3a1800) drop-shadow(0 0 22px #ffb02e); animation: op-zoom .6s cubic-bezier(.2,1.6,.4,1); }
+.op-slot .op-bigwin.is-mega b { background-image: linear-gradient(180deg, #fff, #ff9ee6 35%, #c026d3 65%, #3b0050); filter: drop-shadow(0 4px 0 #2a0038) drop-shadow(0 0 26px #e879f9); }
+.op-slot .op-bigwin span { margin-top: 6px; font-size: clamp(18px, 4vw, 30px); font-weight: 900; color: #fff; text-shadow: 0 2px 0 #000, 0 0 12px var(--op-a); }
+.op-slot .op-coins { position: absolute; inset: 0; }
+.op-slot .op-coins i { position: absolute; top: -40px; width: 26px; height: 26px; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #fffbe6, #ffd34d 35%, #c07a10 75%, #5a3404); box-shadow: inset 0 0 0 3px #e8a828, 0 3px 6px rgba(0,0,0,.5); animation: op-coin-fall 1.6s linear infinite; }
+@keyframes op-coin-fall { to { transform: translateY(520px) rotateY(720deg); } }
+@keyframes op-zoom { from { transform: scale(.2); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+@keyframes op-bigwin-out { 0%, 85% { opacity: 1; } 100% { opacity: 0; visibility: hidden; } }
+/* 3D dome spin button */
+.op-game .op-spin { background: radial-gradient(circle at 50% 30%, #fff 0%, color-mix(in srgb, var(--op-a, #38bdf8) 70%, #fff) 18%, var(--op-a, #38bdf8) 48%, color-mix(in srgb, var(--op-a, #38bdf8) 45%, #000) 100%);
+  border: 4px solid #d8dde6; box-shadow: 0 0 0 3px #3a404c, 0 0 0 6px #c9d0da, 0 8px 0 3px #1a1e26, 0 14px 22px rgba(0,0,0,.6), inset 0 -8px 14px rgba(0,0,0,.35), inset 0 6px 10px rgba(255,255,255,.6); transition: transform .08s, box-shadow .08s; }
+.op-game .op-spin:active:not(:disabled) { transform: translateY(6px); box-shadow: 0 0 0 3px #3a404c, 0 0 0 6px #c9d0da, 0 2px 0 3px #1a1e26, 0 6px 10px rgba(0,0,0,.6), inset 0 -4px 10px rgba(0,0,0,.35), inset 0 6px 10px rgba(255,255,255,.5); }
+
+/* hold & collect: cabinet frame + 3D coins */
+.op-theme-robot { --coin1: #f2fbff; --coin2: #7ad3ff; --coin3: #1d4f7a; }
+.op-theme-nile { --coin1: #ffffff; --coin2: #9ff0ff; --coin3: #127a8a; }
+.op-theme-cloud { --coin1: #fff7cc; --coin2: #ffd34d; --coin3: #8a5a00; }
+.op-hold .op-hold-grid { border: 0; padding: 16px; margin: 16px auto; background: linear-gradient(180deg, #0a0c12, #050608); box-shadow: 0 0 0 10px #9aa3b2, 0 0 0 12px #3a404c, 0 0 0 14px var(--op-a), 0 18px 40px rgba(0,0,0,.7), inset 0 8px 20px rgba(0,0,0,.9); }
+.op-hold .op-hold-grid.is-feature { box-shadow: 0 0 0 10px #9aa3b2, 0 0 0 12px #3a404c, 0 0 0 14px var(--op-a), 0 0 40px 14px var(--op-a), inset 0 8px 20px rgba(0,0,0,.9); }
+.op-hold .op-hold-cell { background: radial-gradient(circle at 50% 40%, #1c2230, #07090e); border: 1px solid rgba(255,255,255,.06); box-shadow: inset 0 4px 10px rgba(0,0,0,.9), inset 0 -1px 0 rgba(255,255,255,.08); perspective: 400px; }
+.op-hold .op-hold-cell.is-full, .op-hold .op-hold-cell.is-jackpot, .op-hold .op-hold-cell.is-collector { background: radial-gradient(circle at 50% 40%, color-mix(in srgb, var(--op-a) 28%, #1c2230), #07090e 75%); }
+.op-hold .op-hold-cell b { text-shadow: 0 2px 0 #000, 0 0 10px var(--op-a); }
+.op-hold .op-coin { position: relative; display: grid; place-items: center; width: clamp(30px, 9vw, 54px); aspect-ratio: 1; border-radius: 50%; margin-bottom: 2px;
+  background: radial-gradient(circle at 36% 30%, var(--coin1) 0%, var(--coin2) 40%, var(--coin3) 100%);
+  box-shadow: inset 0 0 0 3px color-mix(in srgb, var(--coin2) 70%, #fff), inset 0 -4px 6px rgba(0,0,0,.35), 0 4px 0 var(--coin3), 0 8px 12px rgba(0,0,0,.6), 0 0 18px color-mix(in srgb, var(--coin2) 60%, transparent); }
+.op-hold .op-coin::after { content: ""; position: absolute; inset: 18%; border-radius: 50%; border: 1.5px solid color-mix(in srgb, var(--coin3) 60%, transparent); }
+.op-hold .op-coin span { font-size: clamp(15px, 4.5vw, 26px); line-height: 1; color: var(--coin3); text-shadow: 0 1px 0 rgba(255,255,255,.7); }
+.op-hold .op-coin.is-collector { --coin1: #f3e8ff; --coin2: #a78bfa; --coin3: #4c1d95; }
+.op-hold .is-jackpot .op-coin { --coin1: #fffbe6; --coin2: #fbbf24; --coin3: #7a4a04; }
+.op-hold .op-hold-cell.is-fresh .op-coin { animation: op-coin-flip .7s ease-out; }
+@keyframes op-coin-flip { from { transform: rotateY(540deg) scale(.4); } to { transform: rotateY(0) scale(1); } }
+
+/* keno: glossy lottery balls on a lit board */
+.op-keno .op-keno-board { padding: 12px; border-radius: 18px; background: radial-gradient(120% 100% at 50% 0%, var(--op-bg2), var(--op-bg1)); box-shadow: 0 0 0 4px #c9a24a, 0 0 0 7px #3a2a0a, 0 14px 30px rgba(0,0,0,.6), inset 0 6px 18px rgba(0,0,0,.7); }
+.op-keno .op-keno-n { border-radius: 50%; border: 0; color: #2a2a38; background: radial-gradient(circle at 35% 28%, #fff 0%, #e8ebf2 35%, #9aa1b2 85%, #4a4f5e 100%); box-shadow: 0 3px 5px rgba(0,0,0,.55), inset 0 -2px 4px rgba(0,0,0,.25); transition: transform .12s; }
+.op-keno .op-keno-n:hover:not(:disabled) { transform: translateY(-2px) scale(1.06); background: radial-gradient(circle at 35% 28%, #fff, #f4f6fb 40%, #b4bacb 90%); color: #000; }
+.op-keno .op-keno-n.is-pick { color: #fff; text-shadow: 0 1px 2px rgba(0,0,0,.6); background: radial-gradient(circle at 35% 28%, #fff 0%, var(--op-a) 30%, color-mix(in srgb, var(--op-a) 50%, #000) 100%); box-shadow: 0 3px 6px rgba(0,0,0,.6), 0 0 12px color-mix(in srgb, var(--op-a) 70%, transparent); }
+.op-keno .op-keno-n.is-drawn { color: #fff; background: radial-gradient(circle at 35% 28%, #fff 0%, #f59e0b 30%, #7a3a00 100%); box-shadow: 0 3px 6px rgba(0,0,0,.6); }
+.op-keno .op-keno-n.is-hit { color: #04121f; background: radial-gradient(circle at 35% 28%, #fff 0%, #34d399 30%, #065f46 100%); box-shadow: 0 0 0 2px #fff, 0 0 16px #34d399; }
+
+/* pocket wheel: wood/brass rim, glass, casino chips, felt table */
+.op-pw-stage { padding: 14px; border-radius: 20px; background: radial-gradient(120% 90% at 50% 20%, #1f7a4a, #0b3a22 70%, #062314); box-shadow: inset 0 0 0 3px #5a3a14, inset 0 0 40px rgba(0,0,0,.6); }
+.op-pw-wheel-wrap { margin: 14px 0; }
+.op-pw-wheel-wrap::before { content: ""; position: absolute; inset: -12px; border-radius: 50%; background: radial-gradient(circle, transparent 62%, #e8c26a 63%, #8a5a10 66%, #6b3a14 67%, #3a1a06 72%, #2a1004 73%); box-shadow: 0 16px 34px rgba(0,0,0,.7), inset 0 0 0 2px #fde68a; }
+.op-pw-wheel-wrap::after { content: ""; position: absolute; inset: 4%; border-radius: 50%; z-index: 2; pointer-events: none; background: radial-gradient(circle at 35% 25%, rgba(255,255,255,.22), transparent 45%); }
+.op-pw-wheel { position: relative; z-index: 1; }
+.op-pw-pointer { z-index: 3; filter: drop-shadow(0 3px 3px rgba(0,0,0,.7)); }
+.op-pw-result { z-index: 4; box-shadow: 0 0 0 4px #e8c26a, 0 6px 16px rgba(0,0,0,.6); }
+.op-pw-spot { box-shadow: inset 0 2px 0 rgba(255,255,255,.1), 0 2px 4px rgba(0,0,0,.4); }
+.op-pw-chip, .op-pw-chipbtn { background: radial-gradient(circle, #fff7d6 0 36%, #c8102e 37% 52%, transparent 53%), repeating-conic-gradient(#c8102e 0 22.5deg, #fff 22.5deg 45deg); border: 2px solid #7a0010; color: #3a0008; box-shadow: 0 3px 0 #5a0010, 0 5px 8px rgba(0,0,0,.5); }
+
+/* river */
+.op-rs-svg { box-shadow: 0 14px 30px rgba(0,0,0,.55), inset 0 0 0 3px rgba(255,255,255,.08); }
+
+/* poster animations (lobby) */
+.op-poster-rays { animation: op-spin 40s linear infinite; animation-play-state: paused; }
+.group:hover .op-poster-rays { animation-play-state: running; }
+.op-poster-bulb { animation: op-bulb 1s steps(1) infinite; }
+.op-poster-bulb.alt { animation-delay: .5s; }
+.op-poster-float { animation: op-float 3.2s ease-in-out infinite; }
+@keyframes op-float { 50% { transform: translateY(-5px); } }
+@media (prefers-reduced-motion: reduce) {
+  .op-poster-rays, .op-poster-bulb, .op-poster-float, .op-slot .op-cab::before, .op-slot .op-cab::after, .op-slot .op-bulbs i { animation: none !important; }
+}

@@ -26,13 +26,50 @@ const TIERS: Record<string, [string, string, string]> = {
   scatter: ['#0aa38a', '#033a33', '#7affe1']
 };
 
-const tile = (tier: keyof typeof TIERS, body: string, uid: string) => {
-  const [a, b, rim] = TIERS[tier];
-  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" width="120" height="120"><defs><radialGradient id="g${uid}" cx="50%" cy="38%" r="70%"><stop offset="0" stop-color="${a}"/><stop offset="1" stop-color="${b}"/></radialGradient></defs><rect x="5" y="5" width="110" height="110" rx="22" fill="url(#g${uid})" stroke="${rim}" stroke-width="4"/><rect x="11" y="11" width="98" height="40" rx="16" fill="#fff" opacity=".07"/>${body}</svg>`;
+/** bevel metal per tier: [light, mid, dark] */
+const METAL: Record<string, [string, string, string]> = {
+  low: ['#eef2fa', '#8a96b0', '#262c3a'],
+  mid: ['#e6f2ff', '#6f9fd0', '#14263d'],
+  high: ['#f6e8ff', '#b48ad8', '#2c1240'],
+  top: ['#fff6c8', '#e0a92a', '#5a3404'],
+  wild: ['#fffbe0', '#f2c230', '#6a4200'],
+  scatter: ['#e0fff6', '#3fd2b0', '#063a30']
 };
 
-const label = (t: string, fill = '#3a2400', stroke = '#fff6c8') =>
-  `<text x="60" y="${t.length > 4 ? 98 : 100}" text-anchor="middle" font-family="Arial Black,Arial,sans-serif" font-weight="900" font-size="${t.length > 4 ? 20 : 24}" fill="${fill}" stroke="${stroke}" stroke-width="1.5" letter-spacing="1">${t}</text>`;
+/**
+ * A 3D symbol tile: metal bevel, glossy face, glass highlight, and a lighting filter on the icon
+ * (specular highlight + inner shade + drop shadow) so every flat icon reads as a rounded, lit object.
+ */
+const tile = (tier: keyof typeof TIERS, body: string, uid: string) => {
+  const [a, b, rim] = TIERS[tier];
+  const [m1, m2, m3] = METAL[tier];
+  const sparkle = tier === 'top' || tier === 'wild' || tier === 'scatter'
+    ? `<path d="M98 18 L100.5 25 L107 27 L100.5 29 L98 36 L95.5 29 L89 27 L95.5 25Z" fill="#fff" opacity=".9"/>` : '';
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" width="120" height="120"><defs>`
+    + `<radialGradient id="g${uid}" cx="50%" cy="30%" r="80%"><stop offset="0" stop-color="${rim}" stop-opacity=".55"/><stop offset=".35" stop-color="${a}"/><stop offset=".85" stop-color="${b}"/><stop offset="1" stop-color="#05060a"/></radialGradient>`
+    + `<linearGradient id="m${uid}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${m1}"/><stop offset=".35" stop-color="${m2}"/><stop offset=".6" stop-color="${m3}"/><stop offset=".85" stop-color="${m2}"/><stop offset="1" stop-color="${m3}"/></linearGradient>`
+    + `<linearGradient id="s${uid}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".5"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>`
+    + `<filter id="f${uid}" x="-20%" y="-20%" width="140%" height="145%" color-interpolation-filters="sRGB">`
+    + `<feGaussianBlur in="SourceAlpha" stdDeviation="2.4" result="bl"/>`
+    + `<feSpecularLighting in="bl" surfaceScale="4" specularConstant="1.05" specularExponent="20" lighting-color="#fff" result="sp"><fePointLight x="30" y="10" z="85"/></feSpecularLighting>`
+    + `<feComposite in="sp" in2="SourceAlpha" operator="in" result="spi"/>`
+    + `<feOffset in="bl" dx="-3" dy="-4" result="of"/>`
+    + `<feComposite in="SourceAlpha" in2="of" operator="arithmetic" k2="1" k3="-1" result="rim"/>`
+    + `<feFlood flood-color="#000" flood-opacity=".45"/><feComposite in2="rim" operator="in" result="shade"/>`
+    + `<feMerge result="body"><feMergeNode in="SourceGraphic"/><feMergeNode in="shade"/></feMerge>`
+    + `<feComposite in="spi" in2="body" operator="arithmetic" k2=".75" k3="1" result="lit"/>`
+    + `<feDropShadow in="lit" dx="0" dy="5" stdDeviation="3" flood-color="#000" flood-opacity=".6"/>`
+    + `</filter></defs>`
+    + `<rect x="4" y="7" width="112" height="111" rx="24" fill="#000" opacity=".45"/>`
+    + `<rect x="4" y="3" width="112" height="112" rx="24" fill="url(#m${uid})"/>`
+    + `<rect x="9" y="8" width="102" height="102" rx="19" fill="url(#g${uid})"/>`
+    + `<rect x="9" y="8" width="102" height="102" rx="19" fill="none" stroke="#000" stroke-opacity=".55" stroke-width="2"/>`
+    + `<path d="M14 30 Q14 13 31 13 L89 13 Q106 13 106 30 L106 38 Q60 52 14 38Z" fill="url(#s${uid})" opacity=".55"/>`
+    + `<g filter="url(#f${uid})">${body}</g>${sparkle}</svg>`;
+};
+
+const label = (t: string, fill = '#ffe680', stroke = '#4a2600') =>
+  `<text x="60" y="${t.length > 4 ? 98 : 100}" text-anchor="middle" font-family="Arial Black,Arial,sans-serif" font-weight="900" font-size="${t.length > 4 ? 20 : 24}" fill="${fill}" stroke="${stroke}" stroke-width="3.5" paint-order="stroke" letter-spacing="1">${t}</text>`;
 
 /** 8×8 pixel-art helper for Pixel Garden */
 const pix = (rows: string[], pal: Record<string, string>) =>

@@ -114,10 +114,14 @@ export function RiverStonesGame({ onBack }: { onBack: () => void }) {
         <svg viewBox={`0 0 ${W} ${H}`} className="op-rs-svg" role="img" aria-label={`Explorer on stone ${pos} of ${steps}`}>
           <defs>
             <linearGradient id="rs-water" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#1d6f8f" /><stop offset="1" stopColor="#0d3a52" /></linearGradient>
+            {([['rs-st', '#eef1f5', '#8d9299', '#3a3f48'], ['rs-moss', '#e6ffc0', '#8fbf5a', '#3a5a1c'], ['rs-red', '#a86060', '#4a2020', '#1a0808']] as const).map(([id, c0, c1, c2]) => (
+              <radialGradient key={id} id={id} cx="40%" cy="28%" r="75%"><stop offset="0" stopColor={c0} /><stop offset=".55" stopColor={c1} /><stop offset="1" stopColor={c2} /></radialGradient>
+            ))}
+            <linearGradient id="rs-bank" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stopColor="#3f7a2a" /><stop offset=".7" stopColor="#5b8a3a" /><stop offset="1" stopColor="#2a4a18" /></linearGradient>
           </defs>
           <rect width={W} height={H} fill="url(#rs-water)" />
           {!reduced && [60, 120, 190, 250].map((y, i) => <path key={y} className="op-rs-wave" style={{ animationDelay: `${i * 0.7}s` }} d={`M0 ${y} q30 -8 60 0 t60 0 t60 0 t60 0 t60 0 t60 0 t60 0 t60 0 t60 0 t60 0 t60 0 t60 0 t60 0`} stroke="#ffffff22" strokeWidth="3" fill="none" />)}
-          <rect width={BANK} height={H} fill="#5b8a3a" /><rect x={W - BANK} width={BANK} height={H} fill="#5b8a3a" />
+          <rect width={BANK} height={H} fill="url(#rs-bank)" /><rect x={W - BANK} width={BANK} height={H} fill="url(#rs-bank)" />
           <path d={`M${BANK} 0 V${H}`} stroke="#c8b27a" strokeWidth="6" /><path d={`M${W - BANK} 0 V${H}`} stroke="#c8b27a" strokeWidth="6" />
           <text x={W - BANK / 2} y="36" textAnchor="middle" fontSize="22">🏁</text>
           {Array.from({ length: steps }, (_, k) => {
@@ -125,7 +129,11 @@ export function RiverStonesGame({ onBack }: { onBack: () => void }) {
             const m = diff?.multipliers[i];
             return (
               <g key={i}>
-                <ellipse cx={x} cy={H / 2 + 34} rx="30" ry="13" fill={croc === i ? '#3a2020' : passed ? '#a9c97a' : '#8d9299'} stroke="#0005" strokeWidth="3" />
+                <ellipse cx={x + 2} cy={H / 2 + 41} rx="34" ry="11" fill="#04202e" opacity=".55" />
+                <ellipse cx={x} cy={H / 2 + 38} rx="31" ry="13" fill="#2a2e36" />
+                <ellipse cx={x} cy={H / 2 + 33} rx="30" ry="13" fill={croc === i ? 'url(#rs-red)' : passed ? 'url(#rs-moss)' : 'url(#rs-st)'} />
+                <ellipse cx={x - 8} cy={H / 2 + 28} rx="11" ry="3.5" fill="#fff" opacity=".35" />
+                <path d={`M${x - 30} ${H / 2 + 42} q15 6 30 0 t30 0`} stroke="#ffffff55" strokeWidth="1.5" fill="none" />
                 <text x={x} y={H / 2 + 80} textAnchor="middle" fontSize="15" fontWeight="800" fill={session && i === session.steps + 1 ? '#ffe27a' : '#fff'}>{m ? `${m}×` : ''}</text>
               </g>
             );
