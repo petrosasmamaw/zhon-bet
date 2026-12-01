@@ -1,5 +1,5 @@
 import React from 'react';
-import { Home, Receipt, History, ShieldCheck, MessageSquare, X, LayoutGrid, ListCollapse, ListEnd, House, Spade, Volleyball, Star } from 'lucide-react';
+import { Home, Receipt, History, ShieldCheck, MessageSquare, X, LayoutGrid, ListCollapse, ListEnd, House, Spade, Volleyball, Star, Gamepad2 } from 'lucide-react';
 import { BallIcon, LeagueIcon } from '../ui/Glyph.js';
 import { useWallet, type AppView } from '../../context/WalletContext.js';
 import { useSports, TOP5_ID, TOP5_CODES } from '../../context/SportsContext.js';
@@ -121,6 +121,7 @@ export const Sidebar: React.FC<{ collapsed: boolean; mobileOpen: boolean; onClos
               <Group title="Casino" collapsed={c}>
                 <NavItem collapsed={c} icon={<Home className="w-4 h-4" />} label="Lobby" active={activeTab === 'home'} onClick={() => go('home')} />
                 <NavItem collapsed={c} icon={<LayoutGrid className="w-4 h-4" />} label="All Games" active={activeTab === 'casino'} onClick={() => go('casino')} />
+                <NavItem collapsed={c} icon={<Gamepad2 className="w-4 h-4" />} label="Free Games" active={activeTab === 'free-games' || activeTab.startsWith('openplay-')} onClick={() => go('free-games')} />
               </Group>
               <Group title="Originals" collapsed={c}>
                 {GAMES.map(g => {

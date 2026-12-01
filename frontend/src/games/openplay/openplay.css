@@ -1,0 +1,162 @@
+/* OpenPlay — every selector is scoped under .openplay-* ; no global rules. */
+
+.openplay-root {
+  --op-bg: #0b1726;
+  --op-side: #0f1f33;
+  --op-s1: #132a43;
+  --op-s2: #183451;
+  --op-hover: #234a70;
+  --op-border: rgba(255, 255, 255, 0.07);
+  --op-text: #f7fbff;
+  --op-text2: #b7c9d9;
+  --op-primary: #2f8cff;
+  --op-primary-hover: #4a9dff;
+  --op-primary-active: #1e6fd6;
+  --op-success: #35d06f;
+  --op-danger: #ed4245;
+}
+
+/* ---------------- Free Games lobby ---------------- */
+.openplay-hero {
+  background:
+    radial-gradient(120% 140% at 0% 0%, rgba(47, 140, 255, 0.35), transparent 55%),
+    radial-gradient(90% 120% at 100% 100%, rgba(217, 70, 239, 0.28), transparent 60%),
+    linear-gradient(135deg, #0b1726, #111a2e 60%, #1a1230);
+}
+.openplay-hero::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background-image: linear-gradient(rgba(255,255,255,0.04) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,0.04) 1px, transparent 1px);
+  background-size: 28px 28px;
+  mask-image: linear-gradient(90deg, transparent, #000 40%, #000);
+  pointer-events: none;
+}
+.openplay-cta {
+  background: linear-gradient(180deg, #7dd3fc, #38bdf8);
+  box-shadow: 0 5px 0 #0369a1, 0 10px 24px rgba(56, 189, 248, 0.35);
+  transform: translateY(-3px);
+  transition: transform 0.12s ease, box-shadow 0.12s ease;
+}
+.openplay-cta:hover { transform: translateY(-1px); box-shadow: 0 3px 0 #0369a1, 0 8px 18px rgba(56, 189, 248, 0.35); }
+.openplay-cta:active { transform: translateY(2px); box-shadow: 0 0 0 #0369a1; }
+
+.openplay-hero-card { width: 42%; aspect-ratio: 1; transition: transform 0.3s ease; }
+.openplay-hero-card-0 { left: 29%; top: 4%; z-index: 3; transform: rotate(-2deg); }
+.openplay-hero-card-1 { left: 2%; top: 16%; z-index: 2; transform: rotate(-10deg) scale(0.86); opacity: 0.9; }
+.openplay-hero-card-2 { right: 2%; top: 16%; z-index: 1; transform: rotate(9deg) scale(0.86); opacity: 0.9; }
+.openplay-hero-card:hover { transform: translateY(-6px) rotate(0deg) scale(1); z-index: 4; opacity: 1; }
+@media (max-width: 767px) { .openplay-hero-card { width: 34%; } .openplay-hero-card-0 { left: 33%; } }
+
+.openplay-card { transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease; }
+.openplay-card:hover { transform: translateY(-3px); box-shadow: 0 14px 30px rgba(0, 0, 0, 0.35); }
+
+/* ---------------- Crash ---------------- */
+.openplay-crash {
+  background: var(--op-bg);
+  border: 1px solid var(--op-border);
+  border-radius: 16px;
+  overflow: hidden;
+  color: var(--op-text);
+}
+.openplay-crash.is-full { position: fixed; inset: 0; z-index: 60; border-radius: 0; overflow-y: auto; }
+.openplay-crash-top { display: flex; align-items: center; justify-content: space-between; padding: 10px 14px; border-bottom: 1px solid var(--op-border); background: var(--op-side); }
+.openplay-crash-body { display: flex; min-height: 560px; }
+.openplay-crash-side {
+  width: 320px; min-width: 320px; background: var(--op-side); border-right: 1px solid var(--op-border);
+  padding: 16px; display: flex; flex-direction: column; gap: 14px;
+}
+.openplay-crash-display { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+
+@media (max-width: 1023px) {
+  .openplay-crash-body { flex-direction: column-reverse; min-height: 0; }
+  .openplay-crash-side { width: 100%; min-width: 0; border-right: 0; border-top: 1px solid var(--op-border); }
+}
+
+.openplay-crash-panel { display: flex; flex-direction: column; gap: 14px; }
+.openplay-crash-tabs {
+  display: flex; gap: 4px; padding: 4px; background: var(--op-s1); border-radius: 10px;
+  box-shadow: 0 4px 0 rgba(0, 0, 0, 0.4), 0 4px 8px rgba(0, 0, 0, 0.3);
+}
+.openplay-crash-tabs.is-small { box-shadow: none; }
+.openplay-crash-tab {
+  flex: 1; padding: 9px 14px; border-radius: 6px; background: var(--op-s2); color: var(--op-text2);
+  font-size: 14px; font-weight: 600; transition: all 0.15s ease;
+}
+.openplay-crash-tab:hover:not(.is-active) { color: var(--op-text); background: var(--op-hover); }
+.openplay-crash-tab.is-active { background: var(--op-primary); color: #000; font-weight: 700; transform: translateY(-2px); box-shadow: 0 2px 0 var(--op-primary-active); }
+
+.openplay-crash-field { display: flex; flex-direction: column; gap: 6px; }
+.openplay-crash-label { display: flex; align-items: center; justify-content: space-between; font-size: 13px; font-weight: 600; color: var(--op-text2); }
+.openplay-crash-input {
+  display: flex; align-items: center; gap: 8px; background: var(--op-s1); border: 2px solid var(--op-s2);
+  border-radius: 8px; padding: 0 10px; height: 42px; transition: border-color 0.15s ease;
+}
+.openplay-crash-input:focus-within { border-color: var(--op-primary); }
+.openplay-crash-input input { flex: 1; min-width: 0; background: transparent; outline: none; color: var(--op-text); font-weight: 700; font-variant-numeric: tabular-nums; }
+.openplay-crash-coin { width: 22px; height: 22px; border-radius: 999px; display: grid; place-items: center; font-size: 12px; font-weight: 800; color: #000; background: linear-gradient(135deg, #f7931a, #ffb347); }
+.openplay-crash-suffix { font-weight: 800; color: var(--op-text); }
+.openplay-crash-mini {
+  min-width: 44px; height: 42px; border-radius: 8px; background: var(--op-s2); color: var(--op-text); font-weight: 700;
+  box-shadow: 0 3px 0 rgba(0, 0, 0, 0.45); transform: translateY(-2px); transition: all 0.12s ease;
+}
+.openplay-crash-mini:hover { background: var(--op-hover); }
+.openplay-crash-mini:active { transform: translateY(1px); box-shadow: none; }
+.openplay-crash-switch { width: 34px; height: 18px; border-radius: 999px; background: var(--op-s2); position: relative; transition: background 0.15s; }
+.openplay-crash-switch i { position: absolute; top: 2px; left: 2px; width: 14px; height: 14px; border-radius: 999px; background: #fff; transition: transform 0.15s; }
+.openplay-crash-switch.is-on { background: var(--op-primary); }
+.openplay-crash-switch.is-on i { transform: translateX(16px); }
+.openplay-crash-profit { background: var(--op-s1); border-radius: 10px; padding: 10px 12px; box-shadow: inset 0 0 0 1px var(--op-border); }
+
+.openplay-crash-bet-btn {
+  width: 100%; padding: 15px; margin-top: 4px; border-radius: 8px; background: var(--op-primary); color: #000;
+  font-size: 15px; font-weight: 800; text-transform: uppercase; letter-spacing: 1px;
+  display: flex; align-items: center; justify-content: center; gap: 6px;
+  transform: translateY(-6px); box-shadow: 0 6px 0 var(--op-primary-active), 0 6px 10px rgba(0, 0, 0, 0.3);
+  transition: all 0.15s ease;
+}
+.openplay-crash-bet-btn:hover:not(:disabled) { background: var(--op-primary-hover); transform: translateY(-4px); box-shadow: 0 4px 0 var(--op-primary-active), 0 4px 8px rgba(0, 0, 0, 0.3); }
+.openplay-crash-bet-btn:active:not(:disabled) { transform: translateY(0); box-shadow: 0 0 0 var(--op-primary-active); }
+.openplay-crash-bet-btn:disabled { opacity: 0.55; cursor: not-allowed; }
+.openplay-crash-bet-btn.is-cashout { background: #ffb020; box-shadow: 0 6px 0 #c77c00, 0 6px 14px rgba(255, 176, 32, 0.35); animation: openplay-pulse 1s ease-in-out infinite; }
+.openplay-crash-bet-btn.is-cancel { background: #f87171; box-shadow: 0 6px 0 #b91c1c, 0 6px 10px rgba(0, 0, 0, 0.3); }
+@keyframes openplay-pulse { 50% { filter: brightness(1.12); } }
+
+.openplay-crash-bets { background: var(--op-s1); border-radius: 10px; padding: 10px 12px; }
+
+.openplay-crash-history { display: flex; gap: 6px; overflow-x: auto; padding: 10px 12px; border-bottom: 1px solid var(--op-border); }
+.openplay-crash-pill { flex: 0 0 auto; padding: 4px 10px; border-radius: 999px; font-size: 12px; font-weight: 800; font-variant-numeric: tabular-nums; transition: transform 0.12s; }
+.openplay-crash-pill:hover { transform: translateY(-1px); }
+.openplay-crash-pill.is-grey { background: #1f3344; color: #b7c9d9; }
+.openplay-crash-pill.is-green { background: rgba(53, 208, 111, 0.15); color: #35d06f; }
+.openplay-crash-pill.is-gold { background: rgba(255, 193, 7, 0.16); color: #ffc107; }
+
+.openplay-crash-chart { position: relative; flex: 1; min-height: 340px; overflow: hidden; background: radial-gradient(80% 70% at 30% 100%, rgba(247, 147, 26, 0.06), transparent 70%); }
+@media (max-width: 1023px) { .openplay-crash-chart { min-height: 280px; height: 56vw; max-height: 420px; } }
+.openplay-crash-canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.openplay-crash-rocket { position: absolute; left: 0; top: 0; display: none; pointer-events: none; z-index: 3; will-change: transform; filter: drop-shadow(0 0 10px rgba(247, 147, 26, 0.8)); }
+.openplay-crash-flame { transform-origin: 0 20px; animation: openplay-flame 0.12s ease-in-out infinite alternate; }
+@keyframes openplay-flame { from { transform: scaleY(0.8); } to { transform: scaleY(1.25); } }
+.openplay-crash-boom { position: absolute; left: 0; top: 0; width: 160px; height: 160px; pointer-events: none; z-index: 4; display: none; }
+.openplay-crash-boom.openplay-crash-boom-on { display: block; }
+.openplay-crash-boom i { position: absolute; inset: 0; border-radius: 999px; opacity: 0; }
+.openplay-crash-boom-on i:nth-child(1) { background: radial-gradient(circle, #fff 0%, #ffd166 25%, #ff6b1a 50%, transparent 70%); animation: openplay-boom 0.7s ease-out forwards; }
+.openplay-crash-boom-on i:nth-child(2) { border: 4px solid #ff6b1a; animation: openplay-ring 0.8s ease-out forwards; }
+.openplay-crash-boom-on i:nth-child(3) { border: 2px solid #ed4245; animation: openplay-ring 1s 0.1s ease-out forwards; }
+@keyframes openplay-boom { 0% { transform: scale(0.1); opacity: 1; } 60% { opacity: 0.9; } 100% { transform: scale(1); opacity: 0; } }
+@keyframes openplay-ring { 0% { transform: scale(0.1); opacity: 1; } 100% { transform: scale(1.3); opacity: 0; } }
+
+.openplay-crash-y { position: absolute; left: 6px; top: 40px; bottom: 44px; display: flex; flex-direction: column; justify-content: space-between; font-size: 11px; color: #6f8aa3; font-variant-numeric: tabular-nums; pointer-events: none; }
+.openplay-crash-x { position: absolute; left: 52px; right: 24px; bottom: 14px; display: flex; justify-content: space-around; font-size: 11px; color: #6f8aa3; pointer-events: none; }
+.openplay-crash-x em { position: absolute; right: 0; bottom: -2px; font-style: normal; font-weight: 600; color: var(--op-text2); background: var(--op-s1); border-radius: 6px; padding: 1px 8px; }
+.openplay-crash-center { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; pointer-events: none; z-index: 2; }
+.openplay-crash-mult { font-size: clamp(44px, 9vw, 90px); font-weight: 800; letter-spacing: -2px; line-height: 1; font-variant-numeric: tabular-nums; transition: color 0.2s ease; }
+.openplay-crash-status { padding: 7px 20px; border-radius: 24px; font-size: 13px; font-weight: 700; letter-spacing: 0.5px; text-transform: uppercase; }
+.openplay-crash-status[data-phase='betting'] { background: rgba(255, 193, 7, 0.14); color: #ffc107; border: 1px solid rgba(255, 193, 7, 0.35); }
+.openplay-crash-status[data-phase='crashed'] { background: rgba(237, 66, 69, 0.14); color: #ff6b6e; border: 1px solid rgba(237, 66, 69, 0.4); }
+.openplay-crash-net { position: absolute; top: 10px; right: 12px; display: flex; align-items: center; gap: 4px; font-size: 11px; color: var(--op-text2); z-index: 2; }
+
+.openplay-crash-controls { display: flex; align-items: center; justify-content: space-between; padding: 8px 12px; border-top: 1px solid var(--op-border); background: var(--op-side); }
+.openplay-crash-icon { width: 32px; height: 32px; border-radius: 8px; display: grid; place-items: center; color: var(--op-text2); }
+.openplay-crash-icon:hover { color: var(--op-text); background: var(--op-s2); }
+.openplay-crash-brand { font-weight: 900; letter-spacing: 0.08em; font-size: 13px; background: linear-gradient(90deg, #7dd3fc, #e879f9); -webkit-background-clip: text; background-clip: text; color: transparent; }

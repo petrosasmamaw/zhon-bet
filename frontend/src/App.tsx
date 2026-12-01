@@ -7,6 +7,7 @@ import { Header } from './components/layout/Header.js';
 import { MobileNav } from './components/layout/MobileNav.js';
 import { HomePage } from './components/pages/HomePage.js';
 import { CasinoPage, GamePage } from './components/pages/CasinoPage.js';
+import { OpenPlayView, isOpenPlayView } from './games/openplay/OpenPlayView.js';
 import { SportsPage } from './components/pages/SportsPage.js';
 import { BetSlip } from './components/sports/BetSlip.js';
 import { LiveChat } from './components/LiveChat.js';
@@ -79,10 +80,11 @@ const Shell: React.FC = () => {
         <main className="flex-1 w-full max-w-[1400px] mx-auto px-3 sm:px-5 py-5 pb-24 lg:pb-8">
           {activeTab === 'home' && <HomePage />}
           {activeTab === 'casino' && <CasinoPage />}
-          {activeTab !== 'home' && activeTab !== 'casino' && activeTab !== 'sports' && activeTab !== 'admin' && activeTab !== 'agent' && <GamePage gameId={activeTab} />}
+          {activeTab !== 'home' && activeTab !== 'casino' && activeTab !== 'sports' && activeTab !== 'admin' && activeTab !== 'agent' && !isOpenPlayView(activeTab) && <GamePage gameId={activeTab} />}
           {activeTab === 'admin' && <AdminGate />}
           {activeTab === 'agent' && <AgentGate />}
           {activeTab === 'sports' && <SportsPage />}
+          {isOpenPlayView(activeTab) && <OpenPlayView view={activeTab} />}
         </main>
 
         <footer className="border-t border-ink-800 bg-ink-950 px-5 py-6 pb-24 lg:pb-6">

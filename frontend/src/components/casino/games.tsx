@@ -7,7 +7,7 @@ export type GameCategory = 'Crash' | 'Instant' | 'Table' | 'Adventure';
 export const CATEGORIES: GameCategory[] = ['Crash', 'Instant', 'Table', 'Adventure'];
 
 export interface GameInfo {
-  id: Exclude<AppView, 'home' | 'casino' | 'sports' | 'admin' | 'agent'>;
+  id: Exclude<AppView, 'home' | 'casino' | 'sports' | 'admin' | 'agent' | 'free-games' | `openplay-${string}`>;
   name: string;
   tagline: string;
   category: GameCategory;

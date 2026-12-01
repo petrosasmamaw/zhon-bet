@@ -21,6 +21,7 @@ import { Store, type Account } from './store.js';
 import { registerPlatform, seedAdmin, seedAnnouncements, cookieToken } from './platform.js';
 import { demoEnabled, demoMode, allDemoModes, setDemoMode, DEMO_TAG } from './demo.js';
 import { registerOriginalsRoutes } from './originals.js';
+import { registerOpenPlay } from './openplay/index.js';
 
 // ==========================================
 // CONFIG (loaded from backend/.env)
@@ -1117,6 +1118,12 @@ registerOriginalsRoutes(app, {
   maxPayout: game => store.state.settings.games[game]?.maxPayout ?? Infinity
 });
 
+// OpenPlay provider (20 open-source games) — isolated under /api/openplay
+const openplay = registerOpenPlay(app, {
+  authenticateUser, withUserLock, ledger, io, users,
+  isMaintenance: () => store.state.settings.maintenance.enabled
+});
+
 app.get('/health', (_req, res) => {
   res.json({ ok: true, service: 'cyberbet-backend', port: PORT });
 });
@@ -1133,6 +1140,7 @@ app.use((err: Error, _req: express.Request, res: express.Response, next: express
 store.init(sportsBets).then(() => {
   seedAdmin(store);
   seedAnnouncements(store);
+  void openplay.start();
   server.listen(PORT, '0.0.0.0', () => {
     console.log(`[Zhon Bet Backend] running on http://localhost:${PORT}`);
     console.log(`[Zhon Bet Backend] CORS allowed origins: ${ALLOWED_ORIGINS.join(', ')}`);

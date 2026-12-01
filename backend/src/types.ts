@@ -12,7 +12,7 @@ export interface WalletTransaction {
   id: string;
   userId: string;
   type: 'deposit' | 'withdraw' | 'refund' | 'adjust' | 'bet' | 'payout' | 'loss' | 'reset' | 'commission' | 'float' | 'bonus';
-  game: 'jetx' | 'chicken' | 'sports' | 'wallet' | 'dice' | 'limbo' | 'coinflip' | 'wheel' | 'roulette' | 'plinko' | 'keno' | 'mines' | 'tower' | 'hilo';
+  game: 'jetx' | 'chicken' | 'sports' | 'wallet' | 'dice' | 'limbo' | 'coinflip' | 'wheel' | 'roulette' | 'plinko' | 'keno' | 'mines' | 'tower' | 'hilo' | `openplay-${string}`;
   amount: number;
   multiplier?: number;
   profit?: number;

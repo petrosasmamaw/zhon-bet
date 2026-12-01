@@ -12,7 +12,7 @@ import type {
   CasinoStats 
 } from '../types.js';
 
-export type AppView = 'admin' | 'agent' | 'home' | 'casino' | 'jetx' | 'chicken' | 'sports' | 'dice' | 'limbo' | 'coinflip' | 'wheel' | 'roulette' | 'plinko' | 'keno' | 'mines' | 'tower' | 'hilo';
+export type AppView = 'admin' | 'agent' | 'home' | 'casino' | 'jetx' | 'chicken' | 'sports' | 'dice' | 'limbo' | 'coinflip' | 'wheel' | 'roulette' | 'plinko' | 'keno' | 'mines' | 'tower' | 'hilo' | 'free-games' | `openplay-${string}`;
 
 interface Toast {
   id: string;
@@ -99,6 +99,7 @@ export const WalletProvider: React.FC<{ children: React.ReactNode }> = ({ childr
   const [activeTab, setActiveTab] = useState<AppView>(() => {
     const h = typeof window !== 'undefined' ? window.location.hash.slice(1) : '';
     if (h === 'skyjet') return 'jetx';
+    if (h === 'free-games' || /^openplay-[a-z-]+$/.test(h)) return h as AppView;
     return (['admin', 'agent', 'home', 'casino', 'jetx', 'chicken', 'sports', 'dice', 'limbo', 'coinflip', 'wheel', 'roulette', 'plinko', 'keno', 'mines', 'tower', 'hilo'] as AppView[]).includes(h as AppView) ? (h as AppView) : 'home';
   });
   const [toasts, setToasts] = useState<Toast[]>([]);
