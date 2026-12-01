@@ -1,0 +1,6 @@
+{
+  "name": "CyberBet Realtime Casino",
+  "description": "Production-ready Cyberpunk Neon Casino featuring multiplayer JetX Crash and Chicken Road hazard crossing with provably fair RNG, atomic wallet, and live telemetry.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

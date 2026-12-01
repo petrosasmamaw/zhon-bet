@@ -1,0 +1,216 @@
+@import "tailwindcss";
+
+@theme {
+  --color-ink-950: #0a1119;
+  --color-ink-900: #0e1822;
+  --color-ink-850: #13202c;
+  --color-ink-800: #172735;
+  --color-ink-700: #1f3344;
+  --color-ink-600: #2a4256;
+  --color-ink-500: #3b566d;
+  --color-ink-400: #8aa0b4;
+  --color-ink-300: #b6c6d4;
+  --color-brand: #facc15;
+  --color-brand-hover: #fde047;
+  --color-win: #22c55e;
+}
+
+@layer base {
+  body {
+    font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+    background-color: var(--color-ink-900);
+    color: #f1f5f9;
+  }
+
+  .font-cyber {
+    font-family: 'Chakra Petch', sans-serif;
+  }
+
+  .font-mono-tech {
+    font-family: 'JetBrains Mono', monospace;
+  }
+}
+
+/* Custom Cyberpunk Glows and Glassmorphism */
+.glow-yellow {
+  box-shadow: 0 0 20px -3px rgba(234, 179, 8, 0.4), 0 0 8px -1px rgba(234, 179, 8, 0.6);
+}
+
+.glow-cyan {
+  box-shadow: 0 0 20px -3px rgba(6, 182, 212, 0.4), 0 0 8px -1px rgba(6, 182, 212, 0.6);
+}
+
+.glow-red {
+  box-shadow: 0 0 20px -3px rgba(239, 68, 68, 0.4), 0 0 8px -1px rgba(239, 68, 68, 0.6);
+}
+
+.glow-green {
+  box-shadow: 0 0 20px -3px rgba(34, 197, 94, 0.4), 0 0 8px -1px rgba(34, 197, 94, 0.6);
+}
+
+.text-glow-yellow {
+  text-shadow: 0 0 12px rgba(234, 179, 8, 0.7);
+}
+
+.text-glow-cyan {
+  text-shadow: 0 0 12px rgba(6, 182, 212, 0.7);
+}
+
+.text-glow-red {
+  text-shadow: 0 0 12px rgba(239, 68, 68, 0.8);
+}
+
+.cyber-panel {
+  background: rgba(13, 18, 28, 0.85);
+  backdrop-filter: blur(12px);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.cyber-panel-active {
+  background: rgba(18, 25, 38, 0.95);
+  backdrop-filter: blur(12px);
+  border: 1px solid rgba(234, 179, 8, 0.3);
+}
+
+/* Custom Scrollbar */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: rgba(10, 14, 22, 0.6);
+}
+
+::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, 0.15);
+  border-radius: 3px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(234, 179, 8, 0.5);
+}
+
+/* Scanline Overlay */
+.scanlines {
+  background: linear-gradient(
+    rgba(18, 16, 16, 0) 50%, 
+    rgba(0, 0, 0, 0.25) 50%
+  ), linear-gradient(
+    90deg,
+    rgba(255, 0, 0, 0.03),
+    rgba(0, 255, 0, 0.01),
+    rgba(0, 0, 255, 0.03)
+  );
+  background-size: 100% 4px, 6px 100%;
+  pointer-events: none;
+}
+
+
+/* Layout helpers */
+.no-scrollbar::-webkit-scrollbar { display: none; }
+.no-scrollbar { scrollbar-width: none; }
+
+.odds-btn {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  min-width: 0;
+  padding: 0.55rem 0.75rem;
+  border-radius: 0.375rem;
+  background: var(--color-ink-700);
+  font-size: 0.8rem;
+  font-weight: 600;
+  transition: background 0.15s, transform 0.1s;
+}
+.odds-btn:hover:not(:disabled) { background: var(--color-ink-600); }
+.odds-btn:active:not(:disabled) { transform: scale(0.97); }
+.odds-btn[data-active="true"] { background: var(--color-brand); color: #0a1119; }
+.odds-btn[data-active="true"] .odds-val { color: #0a1119; }
+.odds-btn:disabled { opacity: 0.45; cursor: not-allowed; }
+.odds-val { color: var(--color-brand); font-variant-numeric: tabular-nums; }
+
+.skeleton {
+  background: linear-gradient(90deg, var(--color-ink-800) 25%, var(--color-ink-700) 50%, var(--color-ink-800) 75%);
+  background-size: 200% 100%;
+  animation: skeleton 1.4s ease-in-out infinite;
+}
+@keyframes skeleton { 0% { background-position: 200% 0; } 100% { background-position: -200% 0; } }
+
+@media (prefers-reduced-motion: reduce) {
+  .skeleton { animation: none; }
+}
+
+/* ---------- Chicken Road street scene ---------- */
+@keyframes cr-drive { from { top: -96px; } to { top: 100%; } }
+@keyframes cr-hop { 0% { transform: translateY(0) scale(1); } 35% { transform: translateY(-22px) scale(1.04); } 70% { transform: translateY(0) scale(1.06, 0.94); } 100% { transform: translateY(0) scale(1); } }
+@keyframes cr-hit { from { top: -96px; } to { top: calc(50% - 74px); } }
+@keyframes cr-burst { from { transform: scale(0.3); opacity: 1; } to { transform: scale(1.8); opacity: 0; } }
+@keyframes cr-ring { 0%, 100% { box-shadow: 0 0 0 0 rgba(250, 204, 21, 0.55); } 50% { box-shadow: 0 0 0 10px rgba(250, 204, 21, 0); } }
+@keyframes cr-idle { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-2px); } }
+.cr-car-drive { animation: cr-drive linear infinite; }
+.cr-hop { animation: cr-hop 0.42s ease-out; }
+.cr-idle { animation: cr-idle 1.6s ease-in-out infinite; }
+.cr-hit { animation: cr-hit 0.32s cubic-bezier(0.5, 0, 1, 1) forwards; }
+.cr-burst { animation: cr-burst 0.6s ease-out forwards; }
+.cr-ring { animation: cr-ring 1.4s ease-in-out infinite; }
+@media (prefers-reduced-motion: reduce) {
+  .cr-car-drive, .cr-hop, .cr-idle, .cr-ring { animation: none; }
+}
+
+/* Zhon Originals */
+@keyframes og-pop { 0% { transform: scale(0.6); opacity: 0; } 70% { transform: scale(1.08); opacity: 1; } 100% { transform: scale(1); } }
+@keyframes og-slot { 0% { transform: translateY(0); } 40% { transform: translateY(5px); } 100% { transform: translateY(0); } }
+@keyframes og-flip { from { transform: rotateY(90deg) scale(0.9); } to { transform: rotateY(0) scale(1); } }
+@keyframes og-float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-8px); } }
+.og-range::-webkit-slider-thumb { appearance: none; width: 28px; height: 28px; border-radius: 6px; background: #facc15; border: 3px solid #0b0f14; box-shadow: 0 2px 8px rgba(0,0,0,.5); cursor: grab; position: relative; z-index: 2; }
+.og-range::-moz-range-thumb { width: 24px; height: 24px; border-radius: 6px; background: #facc15; border: 3px solid #0b0f14; cursor: grab; }
+
+/* Announcement banner marquee: track holds two copies, sliding -50% loops seamlessly */
+@keyframes banner-scroll { from { transform: translateX(0); } to { transform: translateX(calc(-50% - 6px)); } }
+.banner-track { animation: banner-scroll linear infinite; will-change: transform; }
+.banner-marquee:hover .banner-track, .banner-marquee:active .banner-track { animation-play-state: paused; }
+@media (prefers-reduced-motion: reduce) { .banner-track { animation: none; } .banner-marquee { overflow-x: auto; } }
+
+/* ---- Originals polish: stage, buttons, motion ---- */
+.og-stage {
+  background:
+    radial-gradient(120% 80% at 50% 0%, rgba(250, 204, 21, 0.07), transparent 55%),
+    radial-gradient(90% 70% at 50% 110%, rgba(34, 197, 94, 0.06), transparent 60%),
+    radial-gradient(circle at 1px 1px, rgba(255, 255, 255, 0.045) 1px, transparent 0) 0 0 / 22px 22px,
+    linear-gradient(180deg, var(--color-ink-800), var(--color-ink-950));
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05), inset 0 0 0 1px rgba(255, 255, 255, 0.04), 0 18px 40px -18px rgba(0, 0, 0, 0.6);
+}
+.og-panel {
+  background: linear-gradient(180deg, var(--color-ink-800), var(--color-ink-850));
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05), inset 0 0 0 1px rgba(255, 255, 255, 0.04), 0 18px 40px -18px rgba(0, 0, 0, 0.6);
+}
+.og-btn { position: relative; overflow: hidden; isolation: isolate; transition: transform .12s ease, filter .15s ease, box-shadow .15s ease; }
+.og-btn::after { content: ''; position: absolute; inset: 0; z-index: -1; background: linear-gradient(105deg, transparent 35%, rgba(255,255,255,.45) 50%, transparent 65%); transform: translateX(-120%); }
+.og-btn:not(:disabled):hover::after { animation: og-shine .9s ease; }
+.og-btn:not(:disabled):hover { filter: brightness(1.06); }
+.og-btn:not(:disabled):active { transform: translateY(2px); }
+.og-btn-brand { background: linear-gradient(180deg, #fde047, #facc15 55%, #eab308); color: #0a1119; box-shadow: inset 0 1px 0 rgba(255,255,255,.55), inset 0 -3px 0 rgba(161, 98, 7, .45), 0 6px 18px -6px rgba(250, 204, 21, .55); }
+.og-btn-win { background: linear-gradient(180deg, #4ade80, #22c55e 55%, #16a34a); color: #0a1119; box-shadow: inset 0 1px 0 rgba(255,255,255,.5), inset 0 -3px 0 rgba(20, 83, 45, .5), 0 6px 18px -6px rgba(34, 197, 94, .6); }
+.og-tile { background: linear-gradient(180deg, #34506a, #253b4f); box-shadow: inset 0 1px 0 rgba(255,255,255,.14), inset 0 -4px 0 rgba(0,0,0,.28), 0 4px 0 #0d1822, 0 8px 14px -6px rgba(0,0,0,.6); }
+.og-tile:not(:disabled):hover { background: linear-gradient(180deg, #3e5f7d, #2b4459); }
+.og-tile-open { background: radial-gradient(circle at 50% 40%, #12202c, #0a1119); box-shadow: inset 0 3px 10px rgba(0,0,0,.6), inset 0 0 0 1px rgba(255,255,255,.04); }
+.og-glow-win { text-shadow: 0 0 24px rgba(34,197,94,.55), 0 0 2px rgba(34,197,94,.9); }
+.og-glow-loss { text-shadow: 0 0 24px rgba(239,68,68,.5); }
+.og-glow-brand { text-shadow: 0 0 26px rgba(250,204,21,.45); }
+@keyframes og-shine { to { transform: translateX(120%); } }
+@keyframes og-shake { 0%, 100% { transform: translateX(0); } 20% { transform: translateX(-7px) rotate(-1deg); } 40% { transform: translateX(6px) rotate(1deg); } 60% { transform: translateX(-4px); } 80% { transform: translateX(3px); } }
+@keyframes og-toss { 0% { transform: translateY(0) scale(1); } 45% { transform: translateY(-90px) scale(1.12); } 85% { transform: translateY(4px) scale(.98); } 100% { transform: translateY(0) scale(1); } }
+@keyframes og-shadow { 0%, 100% { transform: scale(1); opacity: .55; } 45% { transform: scale(.55); opacity: .2; } }
+@keyframes og-boom { 0% { transform: scale(.3); opacity: .95; } 100% { transform: scale(2.4); opacity: 0; } }
+@keyframes og-bulb { 0%, 100% { opacity: 1; } 50% { opacity: .25; } }
+@keyframes og-spark { 0%, 100% { transform: scale(1); opacity: 1; } 50% { transform: scale(1.5); opacity: .7; } }
+@keyframes og-rise { from { transform: translateY(14px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+@keyframes og-pulse-ring { 0% { transform: scale(.85); opacity: .6; } 100% { transform: scale(1.6); opacity: 0; } }
+@keyframes og-banner { 0% { transform: translateY(-50%) scale(.6); opacity: 0; } 60% { transform: translateY(-50%) scale(1.06); opacity: 1; } 100% { transform: translateY(-50%) scale(1); } }
+@keyframes og-drift { from { transform: translateY(0); } to { transform: translateY(-50%); } }
+.og-shake { animation: og-shake .45s ease; }
+@media (prefers-reduced-motion: reduce) {
+  .og-btn::after, .og-shake { animation: none !important; }
+}
