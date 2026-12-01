@@ -37,6 +37,9 @@ interface Deps {
 
 const round2 = (n: number) => Math.round(n * 100) / 100;
 const txId = () => 'tx_' + crypto.randomBytes(8).toString('hex');
+/** CSPRNG helpers — never Math.random for anything a player could exploit. */
+const secureInt = (n: number) => crypto.randomInt(n);
+const secureFloat = () => crypto.randomInt(0, 2 ** 48) / 2 ** 48;
 
 // ---------- Provably fair RNG ----------
 
@@ -48,7 +51,7 @@ function newSeeds(clientSeed?: unknown): Seeds {
     serverSeed,
     serverSeedHash: crypto.createHash('sha256').update(serverSeed).digest('hex'),
     clientSeed: typeof clientSeed === 'string' && clientSeed.trim() ? clientSeed.trim().slice(0, 64) : crypto.randomBytes(8).toString('hex'),
-    nonce: Math.floor(Math.random() * 1_000_000)
+    nonce: secureInt(1_000_000)
   };
 }
 
@@ -299,6 +302,8 @@ export function registerOriginalsRoutes(app: express.Express, deps: Deps) {
 
   const validStake = (v: unknown) => {
     const n = round2(Number(v));
+    // Reject (rather than silently round) anything that is not a plain number in whole cents.
+    if (typeof v !== 'number' || Math.abs(v - n) > 1e-9) throw new BetError('Bet must be a number with at most 2 decimals');
     if (!isFinite(n) || n < MIN_BET || n > MAX_BET) throw new BetError(`Bet must be between $${MIN_BET} and $${MAX_BET.toLocaleString()}`);
     return n;
   };
@@ -441,10 +446,10 @@ export function registerOriginalsRoutes(app: express.Express, deps: Deps) {
         if (!(tile >= 0 && tile < 25) || s.revealed!.includes(tile)) throw new BetError('Invalid tile');
         const want = demoMode('mines');
         if (want === 'lose' && !s.mines!.includes(tile)) {
-          s.mines![Math.floor(Math.random() * s.mines!.length)] = tile; s.controlled = true;
+          s.mines![secureInt(s.mines!.length)] = tile; s.controlled = true;
         } else if (want === 'win' && s.mines!.includes(tile)) {
           const free = Array.from({ length: 25 }, (_, i) => i).filter(i => i !== tile && !s.mines!.includes(i) && !s.revealed!.includes(i));
-          if (free.length) { s.mines![s.mines!.indexOf(tile)] = free[Math.floor(Math.random() * free.length)]; s.controlled = true; }
+          if (free.length) { s.mines![s.mines!.indexOf(tile)] = free[secureInt(free.length)]; s.controlled = true; }
         }
         if (s.mines!.includes(tile)) {
           lost = true;
@@ -465,7 +470,7 @@ export function registerOriginalsRoutes(app: express.Express, deps: Deps) {
         if (want === 'lose' && !row.includes(col)) { row[0] = col; s.controlled = true; }
         else if (want === 'win' && row.includes(col)) {
           const free = Array.from({ length: d.cols }, (_, i) => i).filter(i => !row.includes(i));
-          row[row.indexOf(col)] = free[Math.floor(Math.random() * free.length)]; s.controlled = true;
+          row[row.indexOf(col)] = free[secureInt(free.length)]; s.controlled = true;
         }
         s.picks!.push(col);
         if (s.layout![s.steps].includes(col)) {
@@ -485,7 +490,7 @@ export function registerOriginalsRoutes(app: express.Express, deps: Deps) {
         const want = demoMode('hilo');
         if (guess !== 'skip' && want !== 'fair') {
           const wins = (c: Card) => (guess === 'higher' ? c.rank >= prev.rank : c.rank <= prev.rank);
-          for (let i = 0; wins(next) !== (want === 'win') && i < 500; i++) next = drawCard(Math.random);
+          for (let i = 0; wins(next) !== (want === 'win') && i < 500; i++) next = drawCard(secureFloat);
           s.controlled = true;
         }
         s.card = next;

@@ -22,6 +22,7 @@ import { registerPlatform, seedAdmin, seedAnnouncements, cookieToken } from './p
 import { demoEnabled, demoMode, allDemoModes, setDemoMode, DEMO_TAG } from './demo.js';
 import { registerOriginalsRoutes } from './originals.js';
 import { registerOpenPlay } from './openplay/index.js';
+import { applySecurity, authGuards, jsonBody, finalErrorHandler, hardenSocket } from './security.js';
 
 // ==========================================
 // CONFIG (loaded from backend/.env)
@@ -47,18 +48,29 @@ const corsOptions: cors.CorsOptions = {
   credentials: true
 };
 
+/** Shared stake rule for JetX / Chicken (same limits as the Originals): finite, whole cents, within range. */
+const BET_MIN = 0.1;
+const BET_MAX = 10_000;
+function isValidBetAmount(v: unknown): v is number {
+  return typeof v === 'number' && Number.isFinite(v) && v >= BET_MIN && v <= BET_MAX && Math.abs(v * 100 - Math.round(v * 100)) < 1e-6;
+}
+
 const app = express();
+applySecurity(app);
 const server = http.createServer(app);
 const io = new SocketIOServer(server, {
   cors: {
     origin: ALLOWED_ORIGINS,
     methods: ['GET', 'POST'],
     credentials: true
-  }
+  },
+  maxHttpBufferSize: 32 * 1024
 });
+hardenSocket(io);
 
 app.use(cors(corsOptions));
-app.use(express.json());
+jsonBody(app);
+authGuards(app);
 
 // ==========================================
 // IN-MEMORY STORAGE & ATOMIC LEDGER
@@ -291,14 +303,15 @@ class JetXEngine {
   }
 
   private spawnBotBets() {
-    const botCount = Math.floor(6 + Math.random() * 8);
-    const shuffled = [...BOT_NAMES].sort(() => Math.random() - 0.5);
+    const botCount = 6 + crypto.randomInt(8);
+    const shuffled = [...BOT_NAMES];
+    for (let j = shuffled.length - 1; j > 0; j--) { const k = crypto.randomInt(j + 1); [shuffled[j], shuffled[k]] = [shuffled[k], shuffled[j]]; }
 
     for (let i = 0; i < botCount; i++) {
       const name = shuffled[i % shuffled.length];
       const avatar = BOT_AVATARS[i % BOT_AVATARS.length];
-      const betAmount = [5, 10, 20, 25, 50, 100, 250][Math.floor(Math.random() * 7)];
-      const autoCashOut = Math.random() > 0.4 ? +(1.2 + Math.random() * 6).toFixed(2) : null;
+      const betAmount = [5, 10, 20, 25, 50, 100, 250][crypto.randomInt(7)];
+      const autoCashOut = crypto.randomInt(10) >= 4 ? +(1.2 + crypto.randomInt(600) / 100).toFixed(2) : null;
       
       const betId = 'bet_bot_' + crypto.randomBytes(6).toString('hex');
       const bet: JetXBet = {
@@ -373,7 +386,7 @@ class JetXEngine {
         if (bet.autoCashOut && currentMultiplier >= bet.autoCashOut) {
           shouldCashOut = true;
           targetMultiplier = bet.autoCashOut;
-        } else if (bet.isBot && Math.random() < 0.04 && currentMultiplier > 1.3 && currentMultiplier < this.crashPoint) {
+        } else if (bet.isBot && crypto.randomInt(100) < 4 && currentMultiplier > 1.3 && currentMultiplier < this.crashPoint) {
           // Dynamic random bot cashout
           shouldCashOut = true;
           targetMultiplier = currentMultiplier;
@@ -670,8 +683,16 @@ app.post('/api/jetx/bet', authenticateUser, async (req, res) => {
   const user = (req as unknown as { user: UserAccount }).user;
   const { betAmount, autoCashOut, slot = 1 } = req.body;
 
-  if (typeof betAmount !== 'number' || betAmount <= 0 || isNaN(betAmount)) {
-    res.status(400).json({ error: 'Invalid bet amount' });
+  if (!isValidBetAmount(betAmount)) {
+    res.status(400).json({ error: `Bet must be between $${BET_MIN} and $${BET_MAX.toLocaleString()} (max 2 decimals)` });
+    return;
+  }
+  if (slot !== 1 && slot !== 2) {
+    res.status(400).json({ error: 'Invalid slot' });
+    return;
+  }
+  if (autoCashOut != null && !(typeof autoCashOut === 'number' && Number.isFinite(autoCashOut) && autoCashOut >= 1.01 && autoCashOut <= 1_000_000)) {
+    res.status(400).json({ error: 'Invalid auto cash-out' });
     return;
   }
   if (jetXEngine.phase !== 'PREPARING') {
@@ -690,6 +711,8 @@ app.post('/api/jetx/bet', authenticateUser, async (req, res) => {
 
   try {
     const bet = await withUserLock(user.id, (u) => {
+      if (jetXEngine.phase !== 'PREPARING') throw new Error('Bets can only be placed during the preparation countdown');
+      if (Array.from(jetXEngine.activeBets.values()).some(b => b.userId === user.id && b.slot === slot && !b.cashedOut && !b.crashed)) throw new Error(`You already placed a bet for Slot ${slot} this round`);
       if (u.balance < betAmount) {
         throw new Error('Insufficient balance');
       }
@@ -761,8 +784,8 @@ app.post('/api/chicken/start', authenticateUser, async (req, res) => {
   const user = (req as unknown as { user: UserAccount }).user;
   const { betAmount, riskLevel = 'medium' } = req.body;
 
-  if (typeof betAmount !== 'number' || betAmount <= 0 || isNaN(betAmount)) {
-    res.status(400).json({ error: 'Invalid bet amount' });
+  if (!isValidBetAmount(betAmount)) {
+    res.status(400).json({ error: `Bet must be between $${BET_MIN} and $${BET_MAX.toLocaleString()} (max 2 decimals)` });
     return;
   }
   const config = CHICKEN_CONFIGS[riskLevel as RiskLevel];
@@ -780,7 +803,7 @@ app.post('/api/chicken/start', authenticateUser, async (req, res) => {
 
       const { serverSeed, serverSeedHash } = generateServerSeed();
       const clientSeed = 'chick_' + crypto.randomBytes(10).toString('hex');
-      const nonce = Math.floor(Math.random() * 100000);
+      const nonce = crypto.randomInt(100000);
       const trapIndices = generateChickenTraps(serverSeed, clientSeed, nonce, config.totalSteps, config.trapCount);
 
       const sessionId = 'chk_' + crypto.randomBytes(8).toString('hex');
@@ -867,7 +890,7 @@ app.post('/api/chicken/step', authenticateUser, async (req, res) => {
     session.trapIndices[0] = stepTarget; session.controlled = true;
   } else if (want === 'win' && session.trapIndices.includes(stepTarget)) {
     const free = Array.from({ length: config.totalSteps }, (_, i) => i).filter(i => i > stepTarget && !session.trapIndices.includes(i));
-    const to = free.length ? free[Math.floor(Math.random() * free.length)] : -1;
+    const to = free.length ? free[crypto.randomInt(free.length)] : -1;
     session.trapIndices[session.trapIndices.indexOf(stepTarget)] = to; session.controlled = true;
   }
   const isTrap = session.trapIndices.includes(stepTarget);
@@ -1136,6 +1159,7 @@ app.use((err: Error, _req: express.Request, res: express.Response, next: express
   }
   next(err);
 });
+finalErrorHandler(app);
 
 store.init(sportsBets).then(() => {
   seedAdmin(store);
