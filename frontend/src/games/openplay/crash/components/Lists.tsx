@@ -41,8 +41,8 @@ export function PlayerBets({ bets }: { bets: CrashPublicBet[] }) {
   );
 }
 
-export function MyResults({ results, current }: { results: CrashMyBet[]; current: CrashMyBet | null }) {
-  const rows = current ? [current, ...results] : results;
+export function MyResults({ results, current }: { results: CrashMyBet[]; current: CrashMyBet[] }) {
+  const rows = [...current, ...results];
   return (
     <div className="openplay-crash-bets">
       <div className="text-xs text-ink-400 pb-2 border-b border-white/5">Your bets this session</div>

@@ -1,6 +1,9 @@
 // OpenPlay RNG — every outcome comes from node:crypto. No Math.random anywhere.
 import crypto from 'node:crypto';
 
+/** Integer source used by every game engine: uniform in [0, max). Production = crypto; RTP sims may pass a fast PRNG. */
+export type Rng = (max: number) => number;
+
 /** Uniform integer in [0, max). Unbiased (crypto.randomInt uses rejection sampling). */
 export const randInt = (max: number): number => crypto.randomInt(max);
 

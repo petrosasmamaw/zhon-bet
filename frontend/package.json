@@ -11,8 +11,11 @@
   },
   "dependencies": {
     "canvas-confetti": "^1.9.4",
+    "gsap": "^3.15.1",
     "lucide-react": "^0.546.0",
     "motion": "^12.23.24",
+    "pixi-reels": "^5.0.0",
+    "pixi.js": "^8.23.0",
     "react": "^19.0.1",
     "react-dom": "^19.0.1",
     "socket.io-client": "^4.8.3"

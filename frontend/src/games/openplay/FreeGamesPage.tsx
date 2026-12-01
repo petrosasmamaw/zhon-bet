@@ -17,8 +17,7 @@ export function FreeGamesPage() {
   }, [query, category]);
 
   const featured = useMemo(() => {
-    const ready = OPENPLAY_GAMES.filter(g => g.status === 'ready');
-    return [...ready, ...OPENPLAY_GAMES.filter(g => g.status !== 'ready')].slice(0, 3);
+    return ['rocket-climb', 'desert-caravan', 'cloud-kingdom'].map(id => OPENPLAY_GAMES.find(g => g.id === id)!);
   }, []);
 
   const open = (g: OpenPlayGame) => {

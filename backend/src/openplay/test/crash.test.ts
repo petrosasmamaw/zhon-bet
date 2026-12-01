@@ -3,12 +3,13 @@ import assert from 'node:assert/strict';
 import { CrashEngine, crashPointFromSeed, multiplierAt, timeAbove } from '../crash/engine.js';
 import { CRASH } from '../config.js';
 import { newServerSeed, sha256 } from '../rng.js';
+import { refundOrphans } from '../shared.js';
 import { makeHarness, rid, settle } from './harness.js';
 
 function setup(balances?: Record<string, number>) {
   const h = makeHarness(balances);
   const emit = (event: string, payload: unknown, userId?: string) => (userId ? h.io.to(`user:${userId}`).emit(event, payload) : h.io.emit(event, payload));
-  const engine = new CrashEngine(h.wallet, h.db, emit, h.now);
+  const engine = new CrashEngine('rocket-climb', h.wallet, h.db, emit, h.now);
   /** move into the running phase */
   const run = () => { h.advance(CRASH.bettingMs); engine.tick(); };
   return { h, engine, run };
@@ -94,6 +95,8 @@ test('invalid / out-of-order actions are rejected', async () => {
   engine.round.crashPoint = 300;
   run();
   await rejects(engine.cancelBet('alice', rid()), 409);             // cancel after start
+  await rejects(engine.cashout('alice', rid()), 409);               // below the 1.01x minimum
+  h.advance(1000); engine.tick();
   await engine.cashout('alice', rid());
   await rejects(engine.cashout('alice', rid()), 409);               // already cashed
   h.advance(60_000); engine.tick();
@@ -164,7 +167,7 @@ test('hidden state: crash point and seed never leave the server before the bust'
   assert.equal(leak(), false);
   h.advance(30_000); engine.tick();
   const pub = engine.publicRound();
-  assert.equal(pub.crashPoint, 180);
+  assert.equal(pub.crashPoint, 1.8);
   assert.equal(sha256(pub.seed!), pub.hash);
 });
 
@@ -177,21 +180,21 @@ test('maintenance and agent accounts are blocked', async () => {
 });
 
 test('restart: orphaned bets are refunded once, only if the debit hit the ledger', async () => {
-  const { h, engine } = setup({ alice: 10, bob: 10 });
+  const { h } = setup({ alice: 10, bob: 10 });
   const ledger = [
-    { userId: 'alice', roundId: 'crash_old', type: 'bet', game: 'openplay-crash' },
+    { userId: 'alice', roundId: 'crash_old', type: 'bet', game: 'openplay-crash', amount: 3 },
   ];
   const rows = [
-    { id: 'crash_old:alice', userId: 'alice', data: { roundId: 'crash_old', stakeCents: 300 } },
-    { id: 'crash_old:bob', userId: 'bob', data: { roundId: 'crash_old', stakeCents: 300 } } // never debited
+    { id: 'crash_old:alice', userId: 'alice', game: 'crash', data: { roundId: 'crash_old', stakeCents: 300 } },
+    { id: 'crash_old:bob', userId: 'bob', game: 'crash', data: { roundId: 'crash_old', stakeCents: 300 } } // never debited
   ];
-  const n = await engine.refundOrphans(rows, ledger, id => h.users.get(id));
+  const n = await refundOrphans(h.wallet, h.db, 'rocket-climb', rows as never, ledger as never, id => h.users.get(id), ['crash']);
   assert.equal(n, 1);
   assert.equal(h.cents('alice'), 1300);
   assert.equal(h.cents('bob'), 1000);
 });
 
-test('RTP simulation: measured return ≈ 99% for every cash-out target', () => {
+test('RTP simulation: measured return ≈ R (96%) for every cash-out target', () => {
   const N = 300_000;
   const targets = [101, 150, 200, 500, 1000];
   const ret = Object.fromEntries(targets.map(t => [t, 0]));
@@ -206,11 +209,11 @@ test('RTP simulation: measured return ≈ 99% for every cash-out target', () => 
     const rtp = ret[t] / N;
     report.push(`${(t / 100).toFixed(2)}x: ${(rtp * 100).toFixed(2)}%`);
     // binomial std error: sqrt(p(1-p))*t/sqrt(N); allow 4 sigma
-    const p = 0.99 / (t / 100);
+    const p = CRASH.R / (t / 100);
     const se = Math.sqrt(p * (1 - p)) * (t / 100) / Math.sqrt(N);
-    assert.ok(Math.abs(rtp - 0.99) < 4 * se + 1e-4, `RTP at ${t / 100}x = ${rtp}`);
+    assert.ok(Math.abs(rtp - CRASH.R) < 4 * se + 1e-4, `RTP at ${t / 100}x = ${rtp}`);
   }
   // rounds that bust at 1.00x: 1 - 0.99/1.01 ≈ 1.98% (1% edge + the 1.00–1.01 band)
-  assert.ok(Math.abs(instant / N - (1 - 0.99 / 1.01)) < 0.002, `instant bust rate ${instant / N}`);
-  console.log(`  crash RTP (config 99%) over ${N} rounds -> ${report.join(', ')}; instant bust ${(instant / N * 100).toFixed(2)}%`);
+  assert.ok(Math.abs(instant / N - (1 - CRASH.R / 1.01)) < 0.002, `instant bust rate ${instant / N}`);
+  console.log(`  crash RTP (config 96%) over ${N} rounds -> ${report.join(', ')}; instant bust ${(instant / N * 100).toFixed(2)}%`);
 });

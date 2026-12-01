@@ -29,10 +29,10 @@ export function FreeGamesView(p: FreeGamesViewProps) {
               <Sparkles className="w-4 h-4" /> OpenPlay provider
             </div>
             <h1 className="text-3xl sm:text-5xl font-black leading-[1.05] text-white">
-              Free Games<span className="block text-transparent bg-clip-text bg-gradient-to-r from-sky-300 via-fuchsia-300 to-amber-200">20 open-source classics</span>
+              Free Games<span className="block text-transparent bg-clip-text bg-gradient-to-r from-sky-300 via-fuchsia-300 to-amber-200">18 original demo games</span>
             </h1>
             <p className="text-sm sm:text-base text-ink-300 max-w-md">
-              Crash, Plinko, Mines, cards and table games — every result decided on the server with a cryptographic RNG. Played with your demo balance.
+              Crash, keno, wheel, step, slot and hold-&-collect games — every result decided on the server with a cryptographic RNG. Played with your demo balance.
             </p>
             <div className="flex flex-wrap items-center gap-3">
               {hero && (
@@ -52,7 +52,6 @@ export function FreeGamesView(p: FreeGamesViewProps) {
                 aria-label={`Open ${g.name}`}
               >
                 <Poster game={g} className="w-full h-full block" />
-                <span className="absolute bottom-0 inset-x-0 p-2 text-left text-xs font-extrabold text-white bg-gradient-to-t from-black/80 to-transparent">{g.name}</span>
               </button>
             ))}
           </div>
@@ -126,7 +125,7 @@ function CreditsModal({ onClose }: { onClose: () => void }) {
           <button onClick={onClose} className="p-1 rounded-lg text-ink-400 hover:text-white" aria-label="Close"><X className="w-5 h-5" /></button>
         </div>
         <p className="text-sm text-ink-300">
-          The 20 Free Games are adapted from these open-source projects. Game logic was moved to our server and all artwork was redrawn. The casino’s own Originals are separate and remain the site’s own work.
+          The 18 Free Games are original OpenPlay titles built with help from these open-source projects. All outcomes are decided on our server, and every name, symbol and poster was drawn for this project. The casino’s own Originals are separate and remain the site’s own work.
         </p>
         <ul className="space-y-3">
           {Object.values(OPENPLAY_SOURCES).map(s => (
@@ -134,6 +133,7 @@ function CreditsModal({ onClose }: { onClose: () => void }) {
               <a href={s.url} target="_blank" rel="noreferrer noopener" className="font-bold text-sky-300 inline-flex items-center gap-1 hover:underline">{s.repo} <ExternalLink className="w-3 h-3" /></a>
               <div className="text-ink-400 text-xs mt-1">Author: {s.author} · commit {s.commit}</div>
               <div className="text-ink-400 text-xs">License: {s.license}</div>
+              <div className="text-ink-400 text-xs">Used for: {s.use}</div>
             </li>
           ))}
         </ul>

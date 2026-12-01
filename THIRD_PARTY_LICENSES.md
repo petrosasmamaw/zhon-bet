@@ -1,37 +1,44 @@
 # Third-party licenses — OpenPlay provider
 
-The **OpenPlay** games on the Free Games page are adapted from the open-source projects below.
-They use play money only: no real-money payments are involved.
+**OpenPlay** is the demo games provider on the Free Games page. It has 18 original games:
+Rocket Climb, Balloon Rise, Comet Draw, Lantern Draw, Pocket Wheel 12, River Stones, Coffee Harvest, Neon Arcade, Pixel Garden, Orbit Gems, Volcano Forge, Deep Reef, Desert Caravan, Arctic Aurora, Night Market, Robot Workshop, Blue Nile Falls and Cloud Kingdom.
 
-What we kept from these projects:
-- The game rules.
-- The layout and animation ideas.
-- For videocasino, the poker hand evaluation and its tests, ported to TypeScript.
+They use the site's demo (play-money) balance only. No real-money payments are involved.
 
-What we rewrote:
-- All outcome, RNG, wallet and payout logic. It now runs on the CyberBet server.
-- All artwork and every brand name. Posters, icons and sprites are self-drawn SVG/CSS.
+## What is ours
+- Every game name, symbol, character, poster and sound. Art is hand-written SVG, canvas or CSS; sounds are generated with WebAudio.
+- All maths: paytables, reel strips and RTP (verified by `backend/scripts/openplay-rtp.ts`).
+- RNG, wallet, settlement and round history. These run on the CyberBet server in `backend/src/openplay`.
 
-None of the original images, sounds or trademarks are included.
+## What we did NOT include
+- Any image, sound, logo, character or trademark from the projects below.
+- Any commercial game's name, look or maths.
+
 The casino's own games (Lobby / All Games) are original to this project and are not covered here.
 
-| # | Project | Author | License | Commit used | OpenPlay games |
-|---|---------|--------|---------|-------------|----------------|
-| A | https://github.com/tanh1c/stake-originals-clone | tanh1c | MIT (stated in README only, no LICENSE file) | 7f70658 | Crash, Plinko, Mines, Dino Run |
-| B | https://github.com/midoria00/stake-originals-clone | midoria00 | MIT (stated in README only, no LICENSE file) | 43e371d | Limbo |
-| C | https://github.com/jushkar/My-casino | Maharaja Exchange Contributors | MIT (LICENSE file) | 0e2c531 | Dice, Coinflip, Keno, Wheel, Slots, Roulette, Blackjack, Baccarat, Andar Bahar, Teen Patti, Matka |
-| D | https://github.com/comprofix/videocasino | Matthew McKinnon | MIT (LICENSE file) | 99d554e | Video Poker, Three Card Poker, Caribbean Stud, Pai Gow Poker |
+## Open-source projects used
 
-## A and B — license notice
+| # | Project | Commit | License | How it is used |
+|---|---------|--------|---------|----------------|
+| R | [schmooky/pixi-reels](https://github.com/schmooky/pixi-reels) | e432bc9 | MIT — Copyright (c) 2026 schmooky and contributors | Installed from npm as `pixi-reels`. It is the reel engine for all nine slots. Not modified. |
+| T | [JohannesL2/slot-game](https://github.com/JohannesL2/slot-game) | fe24add | Code: MIT — Copyright (c) 2026 JohannesL2. Art: CC-BY 4.0 | Reference only for the payline and spin flow. **None of its art is used.** No code copied. |
+| C | [jushkar/My-casino](https://github.com/jushkar/My-casino) | 0e2c531 | MIT — Copyright (c) 2025 Maharaja Exchange Contributors | Reference for the keno board, the wheel betting board and the hold-and-respin flow. Re-implemented. |
+| A | [tanh1c/stake-originals-clone](https://github.com/tanh1c/stake-originals-clone) | 7f70658 | MIT is stated in the README. **The repo has no LICENSE file.** | Crash chart and betting-panel layout (Rocket Climb, Balloon Rise). Kept from the first OpenPlay build. |
+| S | [linuxnicola007/Chicken-Road-Game](https://github.com/linuxnicola007/Chicken-Road-Game) | c228aae | MIT — Copyright (c) 2026 linuxnicola007 | The step / cash-out flow idea for River Stones. **Its maths, RNG, character and ticker are not used.** |
 
-Neither repository has a LICENSE file. Each README says the project is released under the MIT License.
-We rely on that statement and reproduce the standard MIT terms below, attributed to the repository owners.
+## npm libraries added for OpenPlay
+
+| Package | License |
+|---------|---------|
+| `pixi-reels` | MIT — Copyright (c) 2026 schmooky and contributors |
+| `pixi.js` | MIT — Copyright (c) 2013-2023 Mathew Groves, Chad Engler |
+| `gsap` | GreenSock Standard "no charge" license — https://gsap.com/standard-license |
+
+## MIT License text
+
+The text below applies to each MIT project above, with that project's copyright line.
 
 ```
-MIT License
-
-Copyright (c) tanh1c (A) / midoria00 (B)
-
 Permission is hereby granted, free of charge, to any person obtaining a copy
 of this software and associated documentation files (the "Software"), to deal
 in the Software without restriction, including without limitation the rights
@@ -49,58 +56,4 @@ AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
 LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
-```
-
-## C — jushkar/My-casino (full LICENSE text)
-
-```
-MIT License
-
-Copyright (c) 2025 Maharaja Exchange Contributors
-
-Permission is hereby granted, free of charge, to any person obtaining a copy
-of this software and associated documentation files (the "Software"), to deal
-in the Software without restriction, including without limitation the rights
-to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
-copies of the Software, and to permit persons to whom the Software is
-furnished to do so, subject to the following conditions:
-
-The above copyright notice and this permission notice shall be included in all
-copies or substantial portions of the Software.
-
-THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
-IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
-FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
-AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
-LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
-OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
-SOFTWARE.
-
-```
-
-## D — comprofix/videocasino (full LICENSE text)
-
-```
-MIT License
-
-Copyright (c) 2026 Matthew McKinnon
-
-Permission is hereby granted, free of charge, to any person obtaining a copy
-of this software and associated documentation files (the "Software"), to deal
-in the Software without restriction, including without limitation the rights
-to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
-copies of the Software, and to permit persons to whom the Software is
-furnished to do so, subject to the following conditions:
-
-The above copyright notice and this permission notice shall be included in all
-copies or substantial portions of the Software.
-
-THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
-IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
-FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
-AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
-LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
-OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
-SOFTWARE.
-
 ```

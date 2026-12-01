@@ -19,6 +19,7 @@ interface Props {
   onCashout: () => void;
   onStartAuto: (a: AutoPlay) => void;
   onStopAuto: () => void;
+  title?: string;
 }
 
 const clamp2 = (n: number, lo: number, hi: number) => Math.round(Math.min(hi, Math.max(lo, n)) * 100) / 100;
@@ -67,6 +68,7 @@ export function BettingPanel(p: Props) {
 
   return (
     <div className="openplay-crash-panel">
+      {p.title && <div className="text-xs font-bold uppercase tracking-wider text-ink-400">{p.title}</div>}
       <div className="openplay-crash-tabs">
         {(['manual', 'auto'] as const).map(t => (
           <button key={t} className={`openplay-crash-tab ${tab === t ? 'is-active' : ''}`} onClick={() => setTab(t)}>{t === 'manual' ? 'Manual' : 'Auto'}</button>

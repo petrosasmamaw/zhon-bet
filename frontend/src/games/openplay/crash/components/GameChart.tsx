@@ -7,6 +7,7 @@ import type { CrashLive } from '../useOpenPlayCrash.js';
 interface Props {
   getLive: () => CrashLive;
   connected: boolean;
+  variant?: 'rocket' | 'balloon';
 }
 
 const PAD = { left: 52, right: 24, top: 40, bottom: 44 };
@@ -14,7 +15,7 @@ const PAD = { left: 52, right: 24, top: 40, bottom: 44 };
 const multColor = (phase: string, m: number) =>
   phase === 'crashed' ? '#ed4245' : m >= 10 ? '#35d06f' : m >= 5 ? '#ffc107' : m >= 2 ? '#f7931a' : '#ffffff';
 
-export function GameChart({ getLive, connected }: Props) {
+export function GameChart({ getLive, connected, variant = 'rocket' }: Props) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const rocketRef = useRef<HTMLDivElement>(null);
   const boomRef = useRef<HTMLDivElement>(null);
@@ -102,7 +103,9 @@ export function GameChart({ getLive, connected }: Props) {
       const rocket = rocketRef.current, boom = boomRef.current;
       if (rocket) {
         rocket.style.display = phase === 'running' ? 'block' : 'none';
-        rocket.style.transform = `translate(${endX}px, ${endY}px) translate(-50%, -50%) rotate(${angle + Math.PI / 2}rad)`;
+        rocket.style.transform = variant === 'balloon'
+          ? `translate(${endX}px, ${endY}px) translate(-50%, -80%)`
+          : `translate(${endX}px, ${endY}px) translate(-50%, -50%) rotate(${angle + Math.PI / 2}rad)`;
       }
       if (boom && phase !== lastPhase) {
         if (phase === 'crashed') {
@@ -140,20 +143,28 @@ export function GameChart({ getLive, connected }: Props) {
     };
     raf = requestAnimationFrame(frame);
     return () => { cancelAnimationFrame(raf); ro.disconnect(); };
-  }, [getLive]);
+  }, [getLive, variant]);
 
   return (
     <div className="openplay-crash-chart">
       <canvas ref={canvasRef} className="openplay-crash-canvas" />
       <div ref={rocketRef} className="openplay-crash-rocket" aria-hidden>
-        <svg viewBox="-20 -36 40 80" width="44" height="88">
+        {variant === 'balloon' ? (
+          <svg viewBox="-30 -40 60 96" width="56" height="90">
+            <defs><radialGradient id="openplay-balloon" cx="35%" cy="30%"><stop offset="0" stopColor="#ffd6e7" /><stop offset=".45" stopColor="#ff5d8f" /><stop offset="1" stopColor="#b3134a" /></radialGradient></defs>
+            <path d="M0 -38 C22 -38 28 -14 18 4 C12 14 5 20 0 24 C-5 20 -12 14 -18 4 C-28 -14 -22 -38 0 -38Z" fill="url(#openplay-balloon)" />
+            <path d="M-6 -30 Q-16 -22 -14 -8" stroke="#fff8" strokeWidth="4" fill="none" strokeLinecap="round" />
+            <path d="M-3 24 L3 24 L0 28Z" fill="#b3134a" />
+            <path d="M0 28 Q-6 36 0 42 T0 54" stroke="#e2e8f0" strokeWidth="1.5" fill="none" />
+          </svg>
+        ) : <svg viewBox="-20 -36 40 80" width="44" height="88">
           <defs><linearGradient id="openplay-rocket-body" x1="0" x2="1"><stop offset="0" stopColor="#e2e8f0" /><stop offset="1" stopColor="#94a3b8" /></linearGradient></defs>
           <path className="openplay-crash-flame" d="M-7 20 Q0 46 7 20Z" fill="#ff7a1a" />
           <path d="M-4 20 Q0 34 4 20Z" fill="#ffe066" />
           <path d="M0 -34 C12 -22 13 0 10 20 L-10 20 C-13 0 -12 -22 0 -34Z" fill="url(#openplay-rocket-body)" />
           <circle cx="0" cy="-10" r="5" fill="#0ea5e9" stroke="#0b1d33" strokeWidth="2" />
           <path d="M-10 8 L-18 24 L-10 20Z M10 8 L18 24 L10 20Z" fill="#f7931a" />
-        </svg>
+        </svg>}
       </div>
       <div ref={boomRef} className="openplay-crash-boom" aria-hidden><i /><i /><i /></div>
       <div ref={yRef} className="openplay-crash-y" />

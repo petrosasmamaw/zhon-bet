@@ -1141,7 +1141,7 @@ registerOriginalsRoutes(app, {
   maxPayout: game => store.state.settings.games[game]?.maxPayout ?? Infinity
 });
 
-// OpenPlay provider (20 open-source games) — isolated under /api/openplay
+// OpenPlay provider (18 original demo games) — isolated under /api/openplay
 const openplay = registerOpenPlay(app, {
   authenticateUser, withUserLock, ledger, io, users,
   isMaintenance: () => store.state.settings.maintenance.enabled

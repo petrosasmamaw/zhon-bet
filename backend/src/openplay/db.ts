@@ -17,6 +17,8 @@ CREATE TABLE IF NOT EXISTS openplay_requests (key TEXT PRIMARY KEY, user_id TEXT
 CREATE TABLE IF NOT EXISTS openplay_rounds (id TEXT PRIMARY KEY, user_id TEXT NOT NULL, game TEXT NOT NULL, status TEXT NOT NULL, created_at BIGINT NOT NULL, updated_at BIGINT NOT NULL, data JSONB NOT NULL);
 CREATE INDEX IF NOT EXISTS openplay_rounds_active ON openplay_rounds (status) WHERE status = 'active';
 CREATE TABLE IF NOT EXISTS openplay_crash_rounds (id TEXT PRIMARY KEY, crash_point INT NOT NULL, server_seed TEXT NOT NULL, seed_hash TEXT NOT NULL, ended_at BIGINT NOT NULL);
+CREATE TABLE IF NOT EXISTS openplay_shared_rounds (id TEXT PRIMARY KEY, game TEXT NOT NULL, result JSONB NOT NULL, server_seed TEXT NOT NULL, seed_hash TEXT NOT NULL, ended_at BIGINT NOT NULL);
+CREATE INDEX IF NOT EXISTS openplay_shared_rounds_game ON openplay_shared_rounds (game, ended_at DESC);
 `;
 
 export class OpenPlayDb {
@@ -66,8 +68,9 @@ export class OpenPlayDb {
     return r.rows.map(x => ({ id: x.id, userId: x.user_id, game: x.game, status: x.status, createdAt: Number(x.created_at), updatedAt: Number(x.updated_at), data: x.data }));
   }
 
-  saveCrashRound(id: string, crashPoint: number, serverSeed: string, seedHash: string) {
-    return this.write('INSERT INTO openplay_crash_rounds (id, crash_point, server_seed, seed_hash, ended_at) VALUES ($1,$2,$3,$4,$5) ON CONFLICT (id) DO NOTHING', [id, crashPoint, serverSeed, seedHash, Date.now()]);
+  /** Shared rounds (crash games, Comet Draw): the result plus the seed that was committed by hash beforehand. */
+  saveSharedRound(game: string, id: string, result: unknown, serverSeed: string, seedHash: string) {
+    return this.write("INSERT INTO openplay_shared_rounds (id, game, result, server_seed, seed_hash, ended_at) VALUES ($1,$2,$3,$4,$5,$6) ON CONFLICT (id) DO NOTHING", [id, game, JSON.stringify(result), serverSeed, seedHash, Date.now()]);
   }
 
   flush() { return this.queue; }

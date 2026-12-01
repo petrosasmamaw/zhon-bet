@@ -1,51 +1,57 @@
 // OpenPlay server config — bet limits, paytables and RTP targets live here, never on the client.
-// All money values are integer cents.
+// All money values are integer cents. Game-specific math lives next to each game (slots/games, keno/math…)
+// and is exposed to the UI only through the /config endpoint, so the rules modal and the math are one source.
+
+export type OpenPlayKind = 'crash' | 'keno' | 'table' | 'step' | 'slot' | 'hold';
 
 export interface OpenPlayGameConfig {
   id: string;
   name: string;
+  kind: OpenPlayKind;
   enabled: boolean;
   /** true once the game is fully wired end-to-end (server + UI) */
   ready: boolean;
   minBetCents: number;
   maxBetCents: number;
-  /** cap on a single payout */
+  /** cap on what one round can pay in total */
   maxPayoutCents: number;
+  /** for slot / hold games: cap as a multiple of the stake (applied together with maxPayoutCents) */
+  maxWinX?: number;
   /** theoretical return to player, for reporting */
   rtp: number;
 }
 
-const base = { enabled: true, minBetCents: 10, maxBetCents: 100_000, maxPayoutCents: 10_000_000 };
+const limits = { enabled: true, ready: true, minBetCents: 10, maxBetCents: 100_000 };
+const flatCap = { maxPayoutCents: 1_000_000_000 }; // $10,000,000 = max bet × the 10 000× crash ceiling, so the cap never bends the RTP
+const xCap = { maxPayoutCents: 500_000_000, maxWinX: 5000 }; // 5000× the stake (max bet × 5000)
 
 export const OPENPLAY_GAMES: Record<string, OpenPlayGameConfig> = {
-  crash:         { ...base, id: 'crash', name: 'Crash', ready: true, rtp: 0.99 },
-  plinko:        { ...base, id: 'plinko', name: 'Plinko', ready: false, rtp: 0.99 },
-  mines:         { ...base, id: 'mines', name: 'Mines', ready: false, rtp: 0.99 },
-  dino:          { ...base, id: 'dino', name: 'Dino Run', ready: false, rtp: 0.99 },
-  limbo:         { ...base, id: 'limbo', name: 'Limbo', ready: false, rtp: 0.99 },
-  dice:          { ...base, id: 'dice', name: 'Dice', ready: false, rtp: 0.99 },
-  coinflip:      { ...base, id: 'coinflip', name: 'Coinflip', ready: false, rtp: 0.99 },
-  keno:          { ...base, id: 'keno', name: 'Keno', ready: false, rtp: 0.99 },
-  wheel:         { ...base, id: 'wheel', name: 'Wheel', ready: false, rtp: 0.98 },
-  slots:         { ...base, id: 'slots', name: 'Slots', ready: false, rtp: 0.97 },
-  roulette:      { ...base, id: 'roulette', name: 'Roulette', ready: false, rtp: 0.973 },
-  blackjack:     { ...base, id: 'blackjack', name: 'Blackjack', ready: false, rtp: 0.995 },
-  baccarat:      { ...base, id: 'baccarat', name: 'Baccarat', ready: false, rtp: 0.988 },
-  'andar-bahar': { ...base, id: 'andar-bahar', name: 'Andar Bahar', ready: false, rtp: 0.97 },
-  'teen-patti':  { ...base, id: 'teen-patti', name: 'Teen Patti', ready: false, rtp: 0.97 },
-  matka:         { ...base, id: 'matka', name: 'Matka', ready: false, rtp: 0.95 },
-  'video-poker': { ...base, id: 'video-poker', name: 'Video Poker', ready: false, rtp: 0.995 },
-  'three-card':  { ...base, id: 'three-card', name: 'Three Card Poker', ready: false, rtp: 0.97 },
-  caribbean:     { ...base, id: 'caribbean', name: 'Caribbean Stud', ready: false, rtp: 0.974 },
-  'pai-gow':     { ...base, id: 'pai-gow', name: 'Pai Gow Poker', ready: false, rtp: 0.97 }
+  'rocket-climb':   { ...limits, ...flatCap, id: 'rocket-climb', name: 'Rocket Climb', kind: 'crash', rtp: 0.96 },
+  'balloon-rise':   { ...limits, ...flatCap, id: 'balloon-rise', name: 'Balloon Rise', kind: 'crash', rtp: 0.96 },
+  'comet-draw':     { ...limits, ...flatCap, id: 'comet-draw', name: 'Comet Draw', kind: 'keno', rtp: 0.95 },
+  'lantern-draw':   { ...limits, ...flatCap, id: 'lantern-draw', name: 'Lantern Draw', kind: 'keno', rtp: 0.95 },
+  'pocket-wheel':   { ...limits, ...flatCap, id: 'pocket-wheel', name: 'Pocket Wheel 12', kind: 'table', rtp: 12 / 13 },
+  'river-stones':   { ...limits, ...flatCap, id: 'river-stones', name: 'River Stones', kind: 'step', rtp: 0.96 },
+  'coffee-harvest': { ...limits, ...xCap, id: 'coffee-harvest', name: 'Coffee Harvest', kind: 'slot', rtp: 0.95 },
+  'neon-arcade':    { ...limits, ...xCap, id: 'neon-arcade', name: 'Neon Arcade', kind: 'slot', rtp: 0.95 },
+  'pixel-garden':   { ...limits, ...xCap, id: 'pixel-garden', name: 'Pixel Garden', kind: 'slot', rtp: 0.95 },
+  'orbit-gems':     { ...limits, ...xCap, id: 'orbit-gems', name: 'Orbit Gems', kind: 'slot', rtp: 0.95 },
+  'volcano-forge':  { ...limits, ...xCap, id: 'volcano-forge', name: 'Volcano Forge', kind: 'slot', rtp: 0.95 },
+  'deep-reef':      { ...limits, ...xCap, id: 'deep-reef', name: 'Deep Reef', kind: 'slot', rtp: 0.95 },
+  'desert-caravan': { ...limits, ...xCap, id: 'desert-caravan', name: 'Desert Caravan', kind: 'slot', rtp: 0.95 },
+  'arctic-aurora':  { ...limits, ...xCap, id: 'arctic-aurora', name: 'Arctic Aurora', kind: 'slot', rtp: 0.95 },
+  'night-market':   { ...limits, ...xCap, id: 'night-market', name: 'Night Market', kind: 'slot', rtp: 0.95 },
+  'robot-workshop': { ...limits, ...xCap, id: 'robot-workshop', name: 'Robot Workshop', kind: 'hold', rtp: 0.95 },
+  'blue-nile-falls':{ ...limits, ...xCap, id: 'blue-nile-falls', name: 'Blue Nile Falls', kind: 'hold', rtp: 0.95 },
+  'cloud-kingdom':  { ...limits, ...xCap, id: 'cloud-kingdom', name: 'Cloud Kingdom', kind: 'hold', rtp: 0.95 }
 };
 
+/** Shared crash math: point = max(1.00, floor(100·R / (1 − u)) / 100), u ~ U[0,1) from HMAC(seed). */
 export const CRASH = {
-  /** 1% of rounds bust instantly at 1.00x -> RTP 99% for any cash-out target */
-  houseEdge: 0.01,
-  /** multiplier(t) = e^(growth * seconds), same curve as the source game */
+  R: 0.96,
+  /** multiplier(t) = e^(growth · seconds) */
   growth: 0.1,
-  /** hard cap so a round can't run forever (≈ 92s) */
+  /** hard cap so a round can't run forever (≈ 92 s) */
   maxCrashHundredths: 1_000_000, // 10,000.00x
   bettingMs: 7000,
   crashedMs: 3500,
@@ -54,5 +60,17 @@ export const CRASH = {
   maxAutoCashoutHundredths: 1_000_000,
   historySize: 40
 };
+
+/** Crash variants: Balloon Rise lets a player hold two independent bets in the same round. */
+export const CRASH_GAMES: Record<string, { slots: number }> = {
+  'rocket-climb': { slots: 1 },
+  'balloon-rise': { slots: 2 }
+};
+
+/** Cap for one round: the flat cap, and for slot-type games maxWinX × stake. */
+export function roundCapCents(game: string, stakeCents: number): number {
+  const g = OPENPLAY_GAMES[game];
+  return g.maxWinX ? Math.min(g.maxPayoutCents, stakeCents * g.maxWinX) : g.maxPayoutCents;
+}
 
 export const gameKey = (id: string): `openplay-${string}` => `openplay-${id}`;

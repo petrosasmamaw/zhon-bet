@@ -1,106 +1,136 @@
 // Self-drawn SVG poster art for every OpenPlay game (no third-party images).
+// Slot posters reuse the game's own hand-drawn symbol art from slots/art.ts.
 import React from 'react';
 import type { OpenPlayGame } from '../registry.js';
+import { symbolIds, symbolUrl } from '../slots/art.js';
 
-const Card = ({ x, y, r = 0, s, red, c }: { x: number; y: number; r?: number; s: string; red?: boolean; c: string }) => (
-  <g transform={`translate(${x} ${y}) rotate(${r})`}>
-    <rect x={-26} y={-38} width={52} height={76} rx={7} fill="#f8fafc" stroke={c} strokeWidth={2} />
-    <text x={-18} y={-18} fontSize={16} fontWeight={800} fill={red ? '#dc2626' : '#0f172a'}>{s.slice(0, -1)}</text>
-    <text x={0} y={14} fontSize={30} textAnchor="middle" fill={red ? '#dc2626' : '#0f172a'}>{s.slice(-1)}</text>
-  </g>
+const Title = ({ text, y = 272, fill = '#fff' }: { text: string; y?: number; fill?: string }) => (
+  <text x={150} y={y} textAnchor="middle" fontSize={text.length > 13 ? 26 : 30} fontWeight={900} fill={fill} stroke="#0008" strokeWidth={5} paintOrder="stroke" letterSpacing={1}>{text.toUpperCase()}</text>
 );
+
+function SlotMotif({ id, a }: { id: string; a: string }) {
+  const ids = symbolIds(id);
+  const pick = ids.length >= 3 ? [ids[ids.length - 3], ids[ids.length - 1], ids[ids.length - 2]] : ids;
+  return (
+    <g>
+      <rect x={30} y={58} width={240} height={150} rx={20} fill="#0007" stroke={a} strokeWidth={4} />
+      {pick.map((s, i) => (
+        <g key={s}>
+          <rect x={42 + i * 76} y={70} width={68} height={126} rx={12} fill="#ffffff10" />
+          <image href={symbolUrl(id, s)} x={44 + i * 76} y={98} width={64} height={64} />
+        </g>
+      ))}
+      <path d="M36 133 H264" stroke={a} strokeWidth={3} strokeDasharray="6 6" opacity={0.7} />
+    </g>
+  );
+}
 
 function Motif({ id, a, b }: { id: string; a: string; b: string }) {
   switch (id) {
-    case 'crash':
+    case 'rocket-climb':
       return (
         <g>
-          <path d="M40 250 Q150 240 200 150 T260 60" fill="none" stroke={a} strokeWidth={7} strokeLinecap="round" />
-          <path d="M40 250 Q150 240 200 150 T260 60 L260 250 Z" fill={a} opacity={0.18} />
-          <g transform="translate(255 66) rotate(40)">
+          <path d="M30 230 Q150 222 200 140 T262 50" fill="none" stroke={a} strokeWidth={7} strokeLinecap="round" />
+          <path d="M30 230 Q150 222 200 140 T262 50 L262 230 Z" fill={a} opacity={0.18} />
+          <g transform="translate(258 58) rotate(40)">
             <path d="M0 -26 C10 -16 12 0 9 16 L-9 16 C-12 0 -10 -16 0 -26Z" fill={b} />
             <circle cx={0} cy={-6} r={4} fill="#0b1d33" />
             <path d="M-9 8 L-17 20 L-9 16Z M9 8 L17 20 L9 16Z" fill={a} />
             <path d="M-6 18 L0 34 L6 18Z" fill="#ff5a1f" />
           </g>
-          <text x={150} y={125} textAnchor="middle" fontSize={44} fontWeight={900} fill="#fff">2.48×</text>
+          <text x={120} y={120} textAnchor="middle" fontSize={44} fontWeight={900} fill="#fff">3.20×</text>
         </g>
       );
-    case 'plinko': {
-      const pegs: React.ReactNode[] = [];
-      for (let r = 0; r < 7; r++) for (let i = 0; i <= r + 2; i++) pegs.push(<circle key={`${r}-${i}`} cx={150 + (i - (r + 2) / 2) * 26} cy={70 + r * 24} r={3.5} fill="#fff" opacity={0.85} />);
-      return <g>{pegs}<circle cx={163} cy={118} r={9} fill={b} /><g>{[-4, -3, -2, -1, 0, 1, 2, 3, 4].map(i => <rect key={i} x={150 + i * 26 - 11} y={250} width={22} height={16} rx={4} fill={Math.abs(i) > 2 ? '#ef4444' : Math.abs(i) > 0 ? a : '#facc15'} />)}</g></g>;
+    case 'balloon-rise':
+      return (
+        <g>
+          {[[150, 110, 1], [88, 150, 0.6], [222, 160, 0.55]].map(([x, y, s], i) => (
+            <g key={i} transform={`translate(${x} ${y}) scale(${s})`}>
+              <path d="M0 -60 C36 -60 44 -22 28 6 C18 22 8 30 0 36 C-8 30 -18 22 -28 6 C-44 -22 -36 -60 0 -60Z" fill={i === 0 ? a : b} />
+              <path d="M-10 -46 Q-24 -34 -22 -12" stroke="#fff9" strokeWidth={6} fill="none" strokeLinecap="round" />
+              <path d="M0 36 Q-8 50 0 62 T0 86" stroke="#e2e8f0" strokeWidth={2} fill="none" />
+            </g>
+          ))}
+          <text x={150} y={118} textAnchor="middle" fontSize={22} fontWeight={900} fill="#fff">×2</text>
+        </g>
+      );
+    case 'comet-draw':
+    case 'lantern-draw': {
+      const comet = id === 'comet-draw';
+      const nums = [7, 18, 23, 34, 41, 52, 66, 79];
+      return (
+        <g>
+          {comet ? (
+            <g><path d="M40 40 L190 120" stroke={b} strokeWidth={10} strokeLinecap="round" opacity={0.35} /><circle cx={200} cy={126} r={18} fill={b} /><circle cx={200} cy={126} r={30} fill={a} opacity={0.3} /></g>
+          ) : (
+            [70, 150, 230].map((x, i) => (
+              <g key={x} transform={`translate(${x} ${70 + (i % 2) * 18})`}>
+                <path d="M0 -24 V-14" stroke={b} strokeWidth={2} />
+                <rect x={-18} y={-14} width={36} height={46} rx={14} fill={a} /><rect x={-12} y={-18} width={24} height={6} rx={2} fill={b} /><rect x={-12} y={30} width={24} height={6} rx={2} fill={b} />
+                <rect x={-10} y={-6} width={20} height={30} rx={8} fill={b} opacity={0.5} />
+              </g>
+            ))
+          )}
+          {nums.map((n, i) => (
+            <g key={n} transform={`translate(${60 + (i % 4) * 60} ${160 + Math.floor(i / 4) * 52})`}>
+              <circle r={22} fill={i % 3 === 0 ? a : '#ffffff18'} stroke={b} strokeWidth={2} />
+              <text y={7} textAnchor="middle" fontSize={18} fontWeight={800} fill="#fff">{n}</text>
+            </g>
+          ))}
+        </g>
+      );
     }
-    case 'mines':
+    case 'pocket-wheel': {
+      const order = [0, 7, 2, 11, 4, 9, 6, 1, 12, 5, 10, 3, 8], red = new Set([1, 4, 5, 8, 9, 12]), seg = 360 / 13;
       return (
-        <g>
-          {Array.from({ length: 16 }, (_, k) => {
-            const x = 78 + (k % 4) * 38, y = 80 + Math.floor(k / 4) * 38;
-            return <rect key={k} x={x} y={y} width={32} height={32} rx={6} fill={k === 5 || k === 10 ? '#ffffff22' : '#ffffff12'} stroke="#ffffff22" />;
+        <g transform="translate(150 130)">
+          <circle r={98} fill="#3b2a10" stroke={a} strokeWidth={5} />
+          {order.map((n, i) => {
+            const r0 = ((i * seg - 90) * Math.PI) / 180, r1 = (((i + 1) * seg - 90) * Math.PI) / 180;
+            return <path key={n} d={`M0 0 L${90 * Math.cos(r0)} ${90 * Math.sin(r0)} A90 90 0 0 1 ${90 * Math.cos(r1)} ${90 * Math.sin(r1)}Z`} fill={n === 0 ? '#14a05a' : red.has(n) ? '#d02a3a' : '#1c2230'} stroke={a} strokeWidth={1.5} />;
           })}
-          <path d="M138 124 l11 -12 h14 l11 12 l-18 20Z" fill={b} stroke={a} strokeWidth={2} transform="translate(-37 -32)" />
-          <g transform="translate(193 216)"><circle r={12} fill="#111827" /><path d="M6 -10 l8 -8" stroke="#f97316" strokeWidth={3} /><circle cx={-4} cy={-4} r={3} fill="#fff" opacity={0.6} /></g>
+          <circle r={40} fill="#2a1d08" stroke={a} strokeWidth={3} /><circle r={15} fill={a} />
+          <path d="M-10 -112 L10 -112 L0 -92Z" fill={b} />
+          <circle cx={50} cy={-48} r={7} fill="#fff" />
         </g>
       );
-    case 'dino':
+    }
+    case 'river-stones':
       return (
         <g>
-          <line x1={20} y1={235} x2={280} y2={235} stroke={b} strokeWidth={3} strokeDasharray="10 8" />
-          <g transform="translate(95 150)" fill={b}>
-            <rect x={20} y={0} width={36} height={26} rx={4} /><rect x={8} y={20} width={30} height={40} rx={6} /><rect x={-12} y={34} width={24} height={10} rx={4} />
-            <rect x={14} y={58} width={8} height={18} /><rect x={28} y={58} width={8} height={14} /><circle cx={44} cy={8} r={3} fill="#1f1a0b" />
+          {[40, 90, 140, 190].map(y => <path key={y} d={`M0 ${y} q25 -8 50 0 t50 0 t50 0 t50 0 t50 0 t50 0`} stroke="#ffffff22" strokeWidth={3} fill="none" />)}
+          {[[60, 200], [120, 170], [180, 145], [240, 120]].map(([x, y], i) => <ellipse key={i} cx={x} cy={y} rx={30} ry={12} fill={i < 2 ? b : '#8d9299'} stroke="#0005" strokeWidth={3} />)}
+          <g transform="translate(120 140)">
+            <rect x={-6} y={0} width={16} height={22} rx={6} fill="#2f8f6a" /><circle cx={2} cy={-8} r={9} fill="#f2c79a" />
+            <ellipse cx={2} cy={-15} rx={15} ry={3.5} fill="#c99a4a" /><path d="M-7 -15 Q2 -30 11 -15Z" fill="#d9ad5c" />
           </g>
-          <g fill={a}><rect x={210} y={185} width={14} height={50} rx={6} /><rect x={198} y={198} width={10} height={20} rx={5} /><rect x={226} y={192} width={10} height={22} rx={5} /></g>
+          <g transform="translate(215 205)"><path d="M-34 6 Q-10 -14 26 -4 L40 0 L26 6 Q0 16 -34 6Z" fill="#3f7d3a" /><circle cx={4} cy={-7} r={4} fill="#cde86a" /></g>
+          <text x={240} y={92} textAnchor="middle" fontSize={20} fontWeight={900} fill={a}>4.1×</text>
         </g>
       );
-    case 'limbo':
-      return <g><circle cx={150} cy={160} r={80} fill="none" stroke={a} strokeWidth={10} opacity={0.5} /><circle cx={150} cy={160} r={52} fill="none" stroke={b} strokeWidth={8} /><text x={150} y={176} textAnchor="middle" fontSize={44} fontWeight={900} fill="#fff">10×</text></g>;
-    case 'dice':
+    case 'robot-workshop':
+    case 'blue-nile-falls':
+    case 'cloud-kingdom': {
+      const icon = id === 'robot-workshop' ? '⚙' : id === 'blue-nile-falls' ? '◆' : '★';
+      const filled = [0, 2, 4, 5, 7];
       return (
         <g>
-          <g transform="translate(110 150) rotate(-14)"><rect x={-44} y={-44} width={88} height={88} rx={16} fill="#fff" />{[[-22, -22], [22, 22], [0, 0], [22, -22], [-22, 22]].map(([x, y], i) => <circle key={i} cx={x} cy={y} r={8} fill={a} />)}</g>
-          <g transform="translate(200 185) rotate(18)"><rect x={-34} y={-34} width={68} height={68} rx={12} fill={b} />{[[-15, -15], [15, 15]].map(([x, y], i) => <circle key={i} cx={x} cy={y} r={7} fill="#0b2433" />)}</g>
-        </g>
-      );
-    case 'coinflip':
-      return <g><ellipse cx={150} cy={160} rx={78} ry={78} fill={a} /><ellipse cx={150} cy={160} rx={62} ry={62} fill="none" stroke={b} strokeWidth={6} /><text x={150} y={180} textAnchor="middle" fontSize={56} fontWeight={900} fill="#2a1a05">H</text><ellipse cx={150} cy={255} rx={60} ry={8} fill="#000" opacity={0.3} /></g>;
-    case 'keno':
-      return <g>{Array.from({ length: 20 }, (_, k) => { const x = 66 + (k % 5) * 42, y = 70 + Math.floor(k / 5) * 46; const hit = [2, 6, 9, 13, 17].includes(k); return <g key={k}><circle cx={x} cy={y} r={17} fill={hit ? a : '#ffffff14'} stroke={hit ? b : '#ffffff26'} strokeWidth={2} /><text x={x} y={y + 5} textAnchor="middle" fontSize={13} fontWeight={700} fill="#fff">{k + 1}</text></g>; })}</g>;
-    case 'wheel':
-    case 'roulette': {
-      const n = id === 'wheel' ? 12 : 18;
-      return (
-        <g transform="translate(150 160)">
-          {Array.from({ length: n }, (_, k) => {
-            const a0 = (k / n) * Math.PI * 2, a1 = ((k + 1) / n) * Math.PI * 2, R = 92;
-            const fill = id === 'roulette' ? (k === 0 ? '#16a34a' : k % 2 ? '#dc2626' : '#111827') : [a, b, '#ffffff', '#facc15'][k % 4];
-            return <path key={k} d={`M0 0 L${Math.cos(a0) * R} ${Math.sin(a0) * R} A${R} ${R} 0 0 1 ${Math.cos(a1) * R} ${Math.sin(a1) * R}Z`} fill={fill} stroke="#00000055" />;
+          {id === 'blue-nile-falls' && <path d="M40 0 V60 Q150 90 260 60 V0Z" fill={a} opacity={0.25} />}
+          {id === 'cloud-kingdom' && <g fill="#fff" opacity={0.18}><circle cx={60} cy={50} r={26} /><circle cx={90} cy={44} r={30} /><circle cx={230} cy={60} r={24} /></g>}
+          {Array.from({ length: 9 }, (_, i) => {
+            const x = 66 + (i % 3) * 58, y = 62 + Math.floor(i / 3) * 58, on = filled.includes(i);
+            return (
+              <g key={i}>
+                <rect x={x} y={y} width={52} height={52} rx={10} fill={on ? a : '#ffffff12'} stroke={b} strokeWidth={on ? 3 : 1} opacity={on ? 1 : 0.6} />
+                {on && <text x={x + 26} y={y + 36} textAnchor="middle" fontSize={28} fill={b}>{id === 'cloud-kingdom' && i === 4 ? '♜' : icon}</text>}
+              </g>
+            );
           })}
-          <circle r={34} fill="#0b0b0b" stroke={b} strokeWidth={4} />
-          {id === 'roulette' ? <circle cx={60} cy={-30} r={7} fill="#fff" /> : <path d="M-10 -104 L10 -104 L0 -84Z" fill="#fff" />}
         </g>
       );
     }
-    case 'slots':
-      return (
-        <g>
-          <rect x={46} y={100} width={208} height={110} rx={14} fill="#0008" stroke={b} strokeWidth={3} />
-          {[0, 1, 2].map(i => <g key={i}><rect x={58 + i * 66} y={112} width={56} height={86} rx={8} fill="#fff" /><text x={86 + i * 66} y={170} textAnchor="middle" fontSize={44} fontWeight={900} fill={a}>7</text></g>)}
-          <line x1={50} y1={155} x2={250} y2={155} stroke="#facc15" strokeWidth={3} opacity={0.8} />
-        </g>
-      );
-    case 'blackjack': return <g><Card x={125} y={165} r={-10} s="A♠" c={a} /><Card x={175} y={160} r={10} s="K♥" red c={a} /><text x={150} y={260} textAnchor="middle" fontSize={34} fontWeight={900} fill={b}>21</text></g>;
-    case 'baccarat': return <g><Card x={110} y={160} r={-8} s="9♦" red c={a} /><Card x={190} y={160} r={8} s="8♣" c={a} /><text x={150} y={262} textAnchor="middle" fontSize={20} fontWeight={800} fill={b}>PLAYER · BANKER</text></g>;
-    case 'andar-bahar': return <g><Card x={150} y={110} s="7♥" red c={b} /><Card x={95} y={210} r={-6} s="2♣" c={a} /><Card x={205} y={210} r={6} s="7♠" c={a} /></g>;
-    case 'teen-patti': return <g><Card x={105} y={165} r={-16} s="Q♥" red c={a} /><Card x={150} y={155} s="Q♠" c={a} /><Card x={195} y={165} r={16} s="Q♦" red c={a} /></g>;
-    case 'matka':
-      return <g><path d="M95 120 Q80 230 150 250 Q220 230 205 120Z" fill={a} /><ellipse cx={150} cy={120} rx={58} ry={14} fill={b} /><text x={150} y={205} textAnchor="middle" fontSize={34} fontWeight={900} fill="#2a120b">3-8-6</text></g>;
-    case 'video-poker': return <g>{['10♠', 'J♠', 'Q♠', 'K♠', 'A♠'].map((s, i) => <Card key={s} x={70 + i * 40} y={160 + Math.abs(i - 2) * 6} r={(i - 2) * 6} s={s} c={a} />)}</g>;
-    case 'three-card': return <g><Card x={110} y={160} r={-10} s="5♥" red c={a} /><Card x={150} y={150} s="6♥" red c={a} /><Card x={190} y={160} r={10} s="7♥" red c={a} /><text x={150} y={258} textAnchor="middle" fontSize={18} fontWeight={800} fill={b}>ANTE · PLAY · PAIR+</text></g>;
-    case 'caribbean': return <g>{['A♦', 'A♣', '9♠', '9♥', '4♣'].map((s, i) => <Card key={s} x={78 + i * 36} y={165} r={(i - 2) * 8} s={s} red={s.includes('♦') || s.includes('♥')} c={a} />)}</g>;
-    case 'pai-gow': return <g>{['K♠', 'K♦'].map((s, i) => <Card key={s} x={110 + i * 32} y={120} r={(i - 0.5) * 10} s={s} red={i === 1} c={b} />)}{['8♣', '9♣', '10♣', 'J♣', 'Q♣'].map((s, i) => <Card key={s} x={90 + i * 30} y={215} r={(i - 2) * 6} s={s} c={a} />)}</g>;
     default:
-      return null;
+      return <SlotMotif id={id} a={a} />;
   }
 }
 
@@ -124,6 +154,7 @@ export function Poster({ game, className = '' }: { game: OpenPlayGame; className
       <circle cx="250" cy="40" r="70" fill={b} opacity="0.08" />
       <circle cx="30" cy="280" r="90" fill={a} opacity="0.1" />
       <Motif id={game.id} a={a} b={b} />
+      <Title text={game.name} />
     </svg>
   );
 }
