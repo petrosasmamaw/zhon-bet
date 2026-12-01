@@ -160,3 +160,22 @@
 .openplay-crash-icon { width: 32px; height: 32px; border-radius: 8px; display: grid; place-items: center; color: var(--op-text2); }
 .openplay-crash-icon:hover { color: var(--op-text); background: var(--op-s2); }
 .openplay-crash-brand { font-weight: 900; letter-spacing: 0.08em; font-size: 13px; background: linear-gradient(90deg, #7dd3fc, #e879f9); -webkit-background-clip: text; background-clip: text; color: transparent; }
+
+/* fit-to-screen: the crash window fills the viewport height; the side column scrolls internally */
+@media (min-width: 1024px) {
+  .openplay-crash-body { min-height: 0; height: max(440px, calc(100dvh - 146px)); }
+  .openplay-crash.is-full .openplay-crash-body { height: calc(100dvh - 56px); }
+  .openplay-crash-side { overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; gap: 10px; padding: 12px; }
+  .openplay-crash-chart { min-height: 0; }
+}
+@media (max-width: 1023px) {
+  .openplay-crash-chart { min-height: 190px; height: min(56vw, max(190px, 100dvh - 520px)); }
+}
+@media (max-width: 1023px) {
+  .openplay-crash-chart { height: min(56vw, max(180px, 100dvh - 540px)); min-height: 180px; }
+  .openplay-crash-side { padding: 12px; gap: 10px; }
+  /* bet button right under the Manual/Auto tabs so it is reachable without scrolling */
+  .openplay-crash-panel > .openplay-crash-tabs { order: -2; }
+  .openplay-crash-panel > :has(.openplay-crash-bet-btn), .openplay-crash-panel > .openplay-crash-bet-btn { order: -1; }
+  .openplay-crash-panel > :first-child:not(.openplay-crash-tabs) { order: -3; }
+}

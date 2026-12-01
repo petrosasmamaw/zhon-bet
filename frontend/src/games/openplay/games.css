@@ -298,3 +298,37 @@
 @media (prefers-reduced-motion: reduce) {
   .op-poster-rays, .op-poster-bulb, .op-poster-float, .op-slot .op-cab::before, .op-slot .op-cab::after, .op-slot .op-bulbs i { animation: none !important; }
 }
+
+/* =============== fit-to-screen: every game fits the viewport without scrolling =============== */
+/* desktop: the game starts ~84px from the top; size the play area from the viewport height */
+.op-slot .op-reels-canvas { position: absolute; inset: 0; }
+.op-slot .op-cab { max-width: min(800px, calc(max(190px, 100dvh - 400px) * var(--ar, 1.7) + 44px)); }
+.op-keno .op-keno-board { width: 100%; max-width: calc(max(240px, 100dvh - 430px) * 1.22); margin: 0 auto; }
+.op-keno .op-keno-hist { max-height: 58px; overflow-y: auto; }
+.op-hold .op-hold-grid { max-width: min(480px, max(240px, 100dvh - 300px)); }
+.op-pw-wheel-wrap { width: min(100%, 340px, max(200px, 100dvh - 420px)); }
+@media (max-height: 760px) {
+  .op-game .op-top { padding-top: 6px; padding-bottom: 6px; }
+  .op-game .op-body { padding: 10px; gap: 10px; }
+  .op-slot .op-slot-stage { gap: 6px; padding: 8px; }
+  .op-slot .op-cab-marquee { padding: 14px 8px 6px; margin-bottom: 6px; }
+  .op-slot .op-cab-logo { font-size: clamp(16px, 3.4vw, 24px); }
+  .op-game .op-panel { gap: 8px; padding: 10px; }
+}
+/* phones / tablets (stacked layout): keep the spin/play controls right under the game */
+@media (max-width: 900px) {
+  .op-game .op-panel > .op-actions, .op-game .op-panel > .op-btn-main, .op-game .op-panel > :has(> .op-btn-main) { order: -1; }
+  .op-slot .op-cab { max-width: min(800px, calc(max(170px, 100dvh - 470px) * var(--ar, 1.7) + 30px)); padding: 0 8px 8px; }
+  .op-slot .op-cab-marquee { padding: 12px 6px 5px; margin: 0 4px 6px; }
+  .op-slot .op-cab-logo { font-size: 18px; }
+  .op-slot .op-cab-bezel { padding: 6px; }
+  .op-slot .op-cab::before, .op-slot .op-cab::after { display: none; }
+  .op-slot .op-slot-info { font-size: 11px; }
+  .op-keno .op-keno-board { max-width: calc(max(220px, 100dvh - 450px) * 1.22); padding: 8px; }
+  .op-hold .op-hold-grid { max-width: min(480px, max(220px, 100dvh - 420px)); margin: 12px auto; padding: 10px; gap: 6px; }
+  .op-pw-wheel-wrap { width: min(100%, 300px, max(180px, 100dvh - 520px)); }
+}
+@media (max-width: 900px) {
+  .op-keno .op-keno-board { max-width: calc(max(196px, 100dvh - 480px) * 1.22); }
+  .op-keno .op-keno-stage { gap: 6px; }
+}

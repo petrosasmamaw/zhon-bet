@@ -2,6 +2,8 @@
 // the server decides every stop. The client only animates the grid it is given.
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Application, Texture } from 'pixi.js';
+// pixi's no-eval shader/uniform path: the production CSP forbids 'unsafe-eval' (see vite.config.ts)
+import 'pixi.js/unsafe-eval';
 import { gsap } from 'gsap';
 import { ReelSetBuilder, SpeedPresets, SpriteSymbol, type ReelSet } from 'pixi-reels';
 import { Gauge, Play, Repeat, Square, Zap } from 'lucide-react';
@@ -203,7 +205,7 @@ export function SlotGame({ gameId, onBack }: { gameId: string; onBack: () => voi
         </div>
         {fs && <div className="op-fs-banner" role="status">FREE SPINS · {fs.left} of {fs.total} left · wins ×{fs.multiplier} · total ${money(fs.totalWin)}</div>}
         {fsTotal && !fs && <div className="op-fs-banner is-done" role="status">Free spins complete — {fsTotal.spins} spins won ${money(fsTotal.win)}</div>}
-        <div className="op-cab">
+        <div className="op-cab" style={W && H ? { ['--ar' as string]: (W / H).toFixed(3) } : undefined}>
         <div className="op-cab-marquee">
           <div className="op-bulbs" aria-hidden>{Array.from({ length: 18 }, (_, i) => <i key={i} />)}</div>
           <div className="op-cab-logo">{g.config?.name ?? 'Slot'}</div>
